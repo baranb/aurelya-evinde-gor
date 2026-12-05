@@ -17,7 +17,7 @@ button,input{font:inherit;color:inherit}
 .top p{margin:6px 0 0;color:var(--muted)}
 .stage{position:relative;border-radius:16px;overflow:hidden;background:#e7ddd0;height:min(70vh,640px);min-height:360px;touch-action:none;user-select:none;-webkit-user-select:none}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--ink)}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#f1e9de}
 .empty div{max-width:420px;display:flex;flex-direction:column;gap:10px}
 .empty b{font-family:"Cormorant Garamond",serif;font-size:28px;font-weight:600}
 .status{position:absolute;left:12px;right:12px;top:12px;background:rgba(255,253,249,.94);border-radius:12px;padding:10px 14px;font-size:15px;box-shadow:0 4px 18px rgba(0,0,0,.1)}
@@ -142,6 +142,7 @@ function glassNormal(){const N=128,c=document.createElement('canvas');c.width=c.
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const nx=Math.sin(x/N*Math.PI*18)*0.45,o=(y*N+x)*4;im.data[o]=(nx*.5+.5)*255;im.data[o+1]=128;im.data[o+2]=230;im.data[o+3]=255;}
   g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);return t;}
 const glassMat=new THREE.MeshPhysicalMaterial({map:glassTex(),normalMap:glassNormal(),normalScale:new THREE.Vector2(.6,.6),color:0xffffff,transparent:true,roughness:0.04,metalness:0,clearcoat:1,clearcoatRoughness:0.04,envMapIntensity:2.2,depthWrite:false,side:THREE.DoubleSide});
+let lastDepth=null;
 /* ---------- ürün modelleri ---------- */
 const puraM=new THREE.Group();
 {const top=new THREE.Mesh(tiledBox(100,10,50),mat);top.position.y=95;
