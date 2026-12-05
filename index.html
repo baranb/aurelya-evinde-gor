@@ -216,6 +216,7 @@ async function handlePhoto(src){
 function buildScene(c,D,dw,dh){
   if(photoMesh){scene.remove(photoMesh);photoMesh.geometry.dispose();photoMesh.material.map.dispose();}
   const iw=c.width,ih=c.height;
+  {const st=$('stage').style,a=iw/ih;st.aspectRatio=String(a);st.height='auto';st.minHeight='0';st.width=`min(100%, calc(78vh * ${a.toFixed(4)}))`;st.justifySelf='center';}
   /* göreli derinlik (yakın = büyük) -> uzaklık */
   let mn=Infinity,mx=-Infinity;for(let i=0;i<D.length;i++){const v=D[i];if(v<mn)mn=v;if(v>mx)mx=v;}
   const disp=(u,v)=>{const x=Math.min(dw-1.001,Math.max(0,u*(dw-1))),y=Math.min(dh-1.001,Math.max(0,v*(dh-1)));
@@ -281,7 +282,7 @@ let floorFound=false,sceneScale=1;
 /* ---------- dokunma, taşıma, döndürme ---------- */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),floorP=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 function setNDC(e){const r=stage.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);}
-function placeAtNDC(x,y){ndc.set(x,y);ray.setFromCamera(ndc,cam);const hit=photoMesh&&ray.intersectObject(photoMesh)[0];
+function placeAtNDC(x,y){cam.updateMatrixWorld();ndc.set(x,y);ray.setFromCamera(ndc,cam);const hit=photoMesh&&ray.intersectObject(photoMesh)[0];
   let p=null;if(hit&&hit.point.y<30)p=hit.point;else{const h=new THREE.Vector3();if(ray.ray.intersectPlane(floorP,h)&&(!hit||h.distanceTo(cam.position)<hit.distance+20))p=h;}
   if(!p)return false;item.position.set(p.x,0,p.z);return true;}
 const stage=$('stage');let mode=null,last=null,pts=new Map(),pinch=null;
