@@ -294,17 +294,17 @@ stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set
   if(mode==='pinch'&&pts.size===2){const [a,b]=[...pts.values()];orbit.radius=pinch.r*pinch.d/Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);orbit.apply();return;}
   if(!last)return;const dx=e.clientX-last.x,dy=e.clientY-last.y;last.moved+=Math.abs(dx)+Math.abs(dy);
   if(mode==='move'){setNDC(e);placeAtNDC(ndc.x,ndc.y);}
-  else if(last.moved>8){mode='orbit';orbit.az-=dx*0.004;orbit.el-=dy*0.003;orbit.apply();}
+  else if(last.moved>8){mode='orbit';orbit.az-=dx*0.0016;orbit.el-=dy*0.0012;orbit.apply();}
   last.x=e.clientX;last.y=e.clientY;});
 const up=e=>{if(mode==='tap'&&last&&last.moved<=8){setNDC(e);if(!placeAtNDC(ndc.x,ndc.y))status('Ürünü koymak için zemine dokunun.');else status('');}
   pts.delete(e.pointerId);if(pts.size===0){mode=null;last=null;}};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);mode=null;last=null;});
 stage.addEventListener('wheel',e=>{if(!photoMesh)return;e.preventDefault();orbit.radius*=e.deltaY>0?1.06:0.94;orbit.apply();},{passive:false});
 
-/* sınırlı yörünge: fotoğrafın çekildiği yerden ±28° sağa-sola, ±14° yukarı-aşağı */
+/* sınırlı yörünge: fotoğrafın çekildiği yerden ±14° sağa-sola, ±6° yukarı-aşağı */
 const orbit={target:new THREE.Vector3(),az:0,el:0,radius:1,r0:1,off:null,
   reset(){this.off=base.pos.clone().sub(this.target);this.r0=this.off.length();this.radius=this.r0;this.az=0;this.el=0;this.apply();},
-  apply(){if(!base)return;this.az=Math.max(-0.49,Math.min(0.49,this.az));this.el=Math.max(-0.24,Math.min(0.24,this.el));
+  apply(){if(!base)return;this.az=Math.max(-0.24,Math.min(0.24,this.az));this.el=Math.max(-0.1,Math.min(0.1,this.el));
     this.radius=Math.max(this.r0*0.55,Math.min(this.r0*1.15,this.radius));
     const o=this.off.clone().normalize();const right=new THREE.Vector3(1,0,0).applyQuaternion(base.q);
     o.applyAxisAngle(new THREE.Vector3(0,1,0),this.az);o.applyAxisAngle(right.clone().applyAxisAngle(new THREE.Vector3(0,1,0),this.az),this.el);
