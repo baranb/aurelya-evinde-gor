@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aurelya Home · Evinizde 3D görün</title>
+<meta name="description" content="Odanızın fotoğrafını çekin, Aurelya ürününü kendi evinizde 3D olarak görün. Fotoğrafınız cihazınızdan çıkmaz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f1ea;--panel:#fffdf9;--ink:#2b211c;--muted:#6d6058;--line:#e4d9cc;--acc:#a07b4f;--dark:#2b211c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0;font-size:clamp(28px,5vw,42px)}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 28px;display:grid;gap:14px}
+.top p{margin:6px 0 0;color:var(--muted)}
+.stage{position:relative;border-radius:16px;overflow:hidden;background:#e7ddd0;height:min(70vh,640px);min-height:360px;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--ink)}
+.empty div{max-width:420px;display:flex;flex-direction:column;gap:10px}
+.empty b{font-family:"Cormorant Garamond",serif;font-size:28px;font-weight:600}
+.status{position:absolute;left:12px;right:12px;top:12px;background:rgba(255,253,249,.94);border-radius:12px;padding:10px 14px;font-size:15px;box-shadow:0 4px 18px rgba(0,0,0,.1)}
+.status:empty{display:none}
+.hint{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.hint span{background:rgba(20,16,13,.62);color:#f6f1ea;font-size:13px;padding:5px 10px;border-radius:999px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:48px;border-radius:12px;border:0;cursor:pointer;padding:10px 18px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;flex:1 1 180px}
+.pri{background:var(--dark);color:#f6f1ea}.sec{background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw button{flex:1 1 140px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.sw i{width:16px;height:16px;border-radius:4px;border:1px solid #0003}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:10px}
+label.l{font-size:14px;color:var(--muted);display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.small{font-size:13px;color:var(--muted);margin:0}
+.busy .btn.pri{opacity:.5;pointer-events:none}
+[hidden]{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(15,12,10,.75);display:grid;place-items:center;padding:16px;z-index:9}
+.modal>div{background:var(--panel);border-radius:16px;padding:14px;max-width:min(900px,100%);max-height:100%;overflow:auto;display:grid;gap:10px}
+.modal img{width:100%;border-radius:10px}
+</style>
+</head>
+<body>
+<main class="wrap" id="app">
+  <header class="top">
+    <h1>Evinizde nasıl durur?</h1>
+    <p>Ürünü koymak istediğiniz köşenin fotoğrafını çekin. Odanız birkaç saniyede 3D'ye dönüşür; ürünü yerleştirip sağa sola çevirerek bakın.</p>
+  </header>
+  <div class="sw" id="prods">
+    <button data-p="gemina" aria-pressed="false">Gemina Bar Sehpa</button>
+    <button data-p="pura" aria-pressed="false">Pura Dresuar</button>
+  </div>
+  <div class="sw" id="colors" hidden>
+    <button aria-pressed="true" data-c="beyaz"><i style="background:#f3f1ec"></i>Beyaz</button>
+    <button aria-pressed="false" data-c="siyah"><i style="background:#1d1d1f"></i>Siyah</button>
+  </div>
+  <section class="stage" id="stage" aria-label="3D önizleme">
+    <div class="empty" id="empty"><div>
+      <b>Odanızın fotoğrafını ekleyin</b>
+      <span>Telefonu göğüs hizasında tutun, ürünü koymak istediğiniz yeri ve zemini içine alın.</span>
+    </div></div>
+    <div class="status" id="status" aria-live="polite"></div>
+    <div class="hint" id="hint" hidden><span>Zemine dokunun: ürün oraya gelir</span><span>Ürünü tutup taşıyın</span><span>Boş yeri sürükleyin: sahne döner</span></div>
+  </section>
+  <div class="row">
+    <label class="btn pri" for="cam">Fotoğraf çek</label><input id="cam" type="file" accept="image/*" capture="environment" hidden>
+    <label class="btn sec" for="gal">Galeriden seç</label><input id="gal" type="file" accept="image/*" hidden>
+  </div>
+  <section class="panel" id="ctl" hidden>
+    <label class="l" for="rot">Ürünü döndür <output id="roto">0°</output></label>
+    <input type="range" id="rot" min="-180" max="180" value="0">
+    <label class="l" for="camH">Fotoğrafı çektiğiniz yükseklik <output id="camHo">140 cm</output></label>
+    <input type="range" id="camH" min="80" max="190" value="140">
+    <p class="small">Ürün olduğundan büyük ya da küçük görünüyorsa bu ayarı değiştirin. Ayakta çekilen fotoğraflar genelde 130–150 cm'dir.</p>
+    <p class="small" id="fmsg"></p>
+    <div class="row">
+      <button class="btn sec" id="reset">Görünümü sıfırla</button>
+      <button class="btn pri" id="snap">Görüntüyü kaydet</button>
+    </div>
+  </section>
+  <p class="small" id="pinfo"></p>
+  <p class="small">Fotoğrafınız telefonunuzdan dışarı gönderilmez; 3D dönüşüm tamamen cihazınızda yapılır. <a id="plink" href="https://aurelyahome.com" target="_top">Ürün sayfasına dön</a></p>
+</main>
+<div class="modal" id="modal" hidden><div>
+  <img id="shot" alt="Odanızdaki ürün görüntüsü">
+  <div class="row"><a class="btn pri" id="dl" download="aurelya-evimde.jpg">İndir</a><button class="btn sec" id="close">Kapat</button></div>
+</div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.module.js';
+const $=id=>document.getElementById(id);
+const status=t=>{$('status').textContent=t;};
+const busy=b=>$('app').classList.toggle('busy',b);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+$('stage').prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x2a2420);
+const cam=new THREE.PerspectiveCamera(50,1,1,6000);
+const pmrem=new THREE.PMREMGenerator(renderer);
+function studioEnv(){const es=new THREE.Scene();
+  es.add(new THREE.Mesh(new THREE.BoxGeometry(100,60,100),new THREE.MeshBasicMaterial({color:0x8d847a,side:THREE.BackSide})));
+  const pl=(w,h,c,x,y,z,ry,rx)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,0);es.add(m);};
+  pl(30,24,0xffffff,-49,6,-10,Math.PI/2);pl(60,4,0xfff6e8,0,29,0,0,Math.PI/2);pl(20,30,0xd8dfe8,30,0,49,Math.PI);pl(100,30,0x6b5c4e,0,-29,0,0,Math.PI/2);
+  return pmrem.fromScene(es,0.035).texture;}
+const ENV_STUDIO=studioEnv();scene.environment=ENV_STUDIO;
+function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+function tileMaps(face,grout){const N=512,T=N/4,G=5,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');
+  g.fillStyle=grout;g.fillRect(0,0,N,N);
+  for(let j=0;j<4;j++)for(let i=0;i<4;i++){const k=rnd(i+j*4)*0.06-0.03;const col=new THREE.Color(face[0]).offsetHSL(0,0,k);
+    const gr=g.createLinearGradient(i*T,j*T,i*T+T,j*T+T);gr.addColorStop(0,'#'+col.getHexString());gr.addColorStop(1,'#'+new THREE.Color(face[1]).offsetHSL(0,0,k).getHexString());
+    g.fillStyle=gr;g.fillRect(i*T+G,j*T+G,T-2*G,T-2*G);}
+  /* yükseklik -> normal haritası */
+  const H=new Float32Array(N*N);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x%T,v=y%T,e=Math.min(u,v,T-1-u,T-1-v);
+    H[y*N+x]=e<G?0:e<G+6?(e-G)/6:1;}
+  const nc=document.createElement('canvas');nc.width=nc.height=N;const ng=nc.getContext('2d');const im=ng.createImageData(N,N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const l=H[y*N+(x+N-1)%N],r=H[y*N+(x+1)%N],u=H[((y+N-1)%N)*N+x],d=H[((y+1)%N)*N+x];
+    let nx=(l-r)*2.2,ny=(d-u)*2.2,nz=1;const m=Math.hypot(nx,ny,nz);const o=(y*N+x)*4;
+    im.data[o]=(nx/m*.5+.5)*255;im.data[o+1]=(ny/m*.5+.5)*255;im.data[o+2]=(nz/m*.5+.5)*255;im.data[o+3]=255;}
+  ng.putImageData(im,0,0);
+  /* pürüzlülük: karo parlak, derz mat */
+  const rc=document.createElement('canvas');rc.width=rc.height=N;const rg=rc.getContext('2d');rg.fillStyle='#e6e6e6';rg.fillRect(0,0,N,N);
+  rg.fillStyle='#262626';for(let j=0;j<4;j++)for(let i=0;i<4;i++)rg.fillRect(i*T+G,j*T+G,T-2*G,T-2*G);
+  const mk=(cv,srgb)=>{const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=renderer.capabilities.getMaxAnisotropy();if(srgb)t.encoding=THREE.sRGBEncoding;return t;};
+  return {map:mk(c,true),normalMap:mk(nc),roughnessMap:mk(rc)};}
+const MAPS={beyaz:tileMaps(['#f8f6f1','#ece8e0'],'#8a837a'),siyah:tileMaps(['#262628','#151516'],'#bdb6ab')};
+function tiledBox(w,h,d){const g=new THREE.BoxGeometry(w,h,d);const uv=g.attributes.uv;
+  const s=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+  for(let f=0;f<6;f++)for(let v=0;v<4;v++){const i=f*4+v;uv.setXY(i,uv.getX(i)*s[f][0]/40,uv.getY(i)*s[f][1]/40);}
+  return g;}
+const mat=new THREE.MeshPhysicalMaterial({...MAPS.beyaz,roughness:0.55,metalness:0,clearcoat:0.6,clearcoatRoughness:0.08,envMapIntensity:1.0,normalScale:new THREE.Vector2(0.9,0.9)});
+function setColorMaps(c){Object.assign(mat,MAPS[c]);mat.needsUpdate=true;}
+function glassTex(){const N=256,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');
+  g.clearRect(0,0,N,N);g.fillStyle='rgba(205,236,224,0.16)';g.fillRect(0,0,N,N);
+  for(let x=24;x<N-24;x+=14){g.strokeStyle=`rgba(175,220,205,${0.22+0.1*Math.sin(x)})`;g.lineWidth=3;g.beginPath();g.moveTo(x,22);g.bezierCurveTo(x+6,90,x-6,170,x,N-22);g.stroke();}
+  g.lineWidth=22;g.strokeStyle='rgba(120,176,156,0.72)';g.strokeRect(11,11,N-22,N-22);
+  g.lineWidth=3;g.strokeStyle='rgba(240,255,250,0.85)';g.strokeRect(24,24,N-48,N-48);
+  g.lineWidth=2;g.strokeStyle='rgba(70,120,100,0.8)';g.strokeRect(1,1,N-2,N-2);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;}
+function glassNormal(){const N=128,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');const im=g.createImageData(N,N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const nx=Math.sin(x/N*Math.PI*18)*0.45,o=(y*N+x)*4;im.data[o]=(nx*.5+.5)*255;im.data[o+1]=128;im.data[o+2]=230;im.data[o+3]=255;}
+  g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);return t;}
+const glassMat=new THREE.MeshPhysicalMaterial({map:glassTex(),normalMap:glassNormal(),normalScale:new THREE.Vector2(.6,.6),color:0xffffff,transparent:true,roughness:0.04,metalness:0,clearcoat:1,clearcoatRoughness:0.04,envMapIntensity:2.2,depthWrite:false,side:THREE.DoubleSide});
+/* ---------- ürün modelleri ---------- */
+const puraM=new THREE.Group();
+{const top=new THREE.Mesh(tiledBox(100,10,50),mat);top.position.y=95;
+ const leg=new THREE.Mesh(tiledBox(50,90,40),mat);leg.position.y=45;
+ [top,leg].forEach(m=>{m.castShadow=true;m.receiveShadow=true;puraM.add(m);});}
+const geminaM=new THREE.Group();
+function brick(x,y,z,sx,sy,sz){const m=new THREE.Mesh(new THREE.BoxGeometry(sx-0.5,sy-0.5,sz-0.5),glassMat);m.position.set(x,y,z);geminaM.add(m);}
+for(const x of [-19.5,0,19.5])brick(x,4,0,19,8,19);
+for(const x of [-19.5,19.5])for(let k=0;k<4;k++)brick(x,8+9.5+19*k,0,19,19,8);
+for(const x of [-19.5,0,19.5])for(const z of [-9.75,9.75])brick(x,88,z,19,8,19.5);
+const PRODUCTS={
+  pura:{name:'Pura Dresuar',dims:'100 × 100 × 50 cm',foot:[50,40],model:puraM,url:'https://aurelyahome.com/pura-dresuar'},
+  gemina:{name:'Gemina Cam Tuğla Bar Sehpa',dims:'yaklaşık 57 × 92 × 38 cm',foot:[57,19],model:geminaM,url:'https://aurelyahome.com/gemina'}};
+const item=new THREE.Group();scene.add(item);
+const aoTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+ for(let i=0;i<24;i++){g.fillStyle='rgba(0,0,0,0.06)';const p=i*2.2;g.fillRect(14+p,14+p,100-2*p,100-2*p);}return new THREE.CanvasTexture(c);})();
+const ao=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:aoTex,transparent:true,depthWrite:false,opacity:.8}));
+ao.rotation.x=-Math.PI/2;ao.position.y=0.4;ao.renderOrder=1;item.add(ao);
+let prod=(new URLSearchParams(location.search).get('urun')||'gemina').toLowerCase();if(!PRODUCTS[prod])prod='gemina';
+let color='beyaz';
+function setProduct(k){prod=k;const P=PRODUCTS[k];item.remove(puraM,geminaM);item.add(P.model);ao.scale.set(P.foot[0]+22,P.foot[1]+20,1);
+  $('colors').hidden=k!=='pura';$('pinfo').textContent=P.name+' · '+P.dims+' · Model temsilidir.';$('plink').href=P.url;
+  for(const b of $('prods').children)b.setAttribute('aria-pressed',b.dataset.p===k);}
+$('prods').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setProduct(b.dataset.p);});
+$('colors').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;color=b.dataset.c;
+  for(const x of $('colors').children)x.setAttribute('aria-pressed',x===b);setColorMaps(color);});
+setProduct(prod);item.visible=false;
+
+/* ---------- ışık ve gölge ---------- */
+const hemi=new THREE.HemisphereLight(0xfff6ea,0x8a7a6a,0.45);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff1dd,1.1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:10,far:1500});sun.shadow.radius=8;sun.shadow.bias=-0.0004;
+scene.add(sun,sun.target);
+const shadowFloor=new THREE.Mesh(new THREE.PlaneGeometry(800,800),new THREE.ShadowMaterial({opacity:0.3}));
+shadowFloor.rotation.x=-Math.PI/2;shadowFloor.position.y=0.3;shadowFloor.receiveShadow=true;scene.add(shadowFloor);
+
+/* ---------- derinlik modeli (telefonda çalışır) ---------- */
+let estimator=null;
+async function getEstimator(){
+  if(estimator)return estimator;
+  const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3');
+  T.env.allowLocalModels=false;
+  const prog={};
+  const cb=p=>{if(p.status==='progress'&&p.total){prog[p.file]=[p.loaded,p.total];let a=0,b=0;for(const k in prog){a+=prog[k][0];b+=prog[k][1];}
+    status('Yapay zekâ modeli indiriliyor… %'+Math.round(a/b*100)+' (yalnızca ilk seferde)');}};
+  try{estimator=await T.pipeline('depth-estimation','onnx-community/depth-anything-v2-small',{dtype:'q8',device:'wasm',progress_callback:cb});}
+  catch(e){estimator=await T.pipeline('depth-estimation','onnx-community/depth-anything-v2-small',{progress_callback:cb});}
+  estimator._T=T;return estimator;}
+
+/* ---------- fotoğraf -> 3D sahne ---------- */
+let photoMesh=null,photo=null,base=null; /* base: ilk kamera pozu */
+const HFOV=69*Math.PI/180;
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=rej;i.src=src;});}
+async function handlePhoto(src){
+  try{
+    $('empty').hidden=true;status('Fotoğraf hazırlanıyor…');busy(true);
+    let img=await loadImg(src);
+    /* telefonda hız için en uzun kenar 1280 px */
+    const k=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    photo=c;
+    const est=await getEstimator();
+    status('Odanızın derinliği hesaplanıyor…');
+    const raw=await est._T.RawImage.fromCanvas?est._T.RawImage.fromCanvas(c):await est._T.RawImage.fromURL(c.toDataURL('image/jpeg',.92));
+    const out=await est(raw);
+    const t=out.predicted_depth;const dims=t.dims;const dh=dims[dims.length-2],dw=dims[dims.length-1];
+    lastDepth=[t.data,dw,dh];buildScene(c,t.data,dw,dh);
+    status('');busy(false);
+  }catch(e){console.error(e);status('Bir sorun oldu: '+(e&&e.message||e)+'. Başka bir fotoğrafla tekrar deneyin.');busy(false);}
+}
+function buildScene(c,D,dw,dh){
+  if(photoMesh){scene.remove(photoMesh);photoMesh.geometry.dispose();photoMesh.material.map.dispose();}
+  const iw=c.width,ih=c.height;
+  /* göreli derinlik (yakın = büyük) -> uzaklık */
+  let mn=Infinity,mx=-Infinity;for(let i=0;i<D.length;i++){const v=D[i];if(v<mn)mn=v;if(v>mx)mx=v;}
+  const disp=(u,v)=>{const x=Math.min(dw-1.001,Math.max(0,u*(dw-1))),y=Math.min(dh-1.001,Math.max(0,v*(dh-1)));
+    const x0=x|0,y0=y|0,ax=x-x0,ay=y-y0,i=y0*dw+x0;
+    const d=D[i]*(1-ax)*(1-ay)+D[i+1]*ax*(1-ay)+D[i+dw]*(1-ax)*ay+D[i+dw+1]*ax*ay;return (d-mn)/(mx-mn);};
+  const f=Math.max(iw,ih)/2/Math.tan(HFOV/2);
+  const GX=220,GY=Math.round(220*ih/iw);
+  const P=new Float32Array((GX+1)*(GY+1)*3),UV=new Float32Array((GX+1)*(GY+1)*2),Z=new Float32Array((GX+1)*(GY+1));
+  for(let j=0;j<=GY;j++)for(let i=0;i<=GX;i++){const u=i/GX,v=j/GY,k=j*(GX+1)+i;
+    const z=1/(disp(u,v)*0.92+0.08);Z[k]=z;
+    P[k*3]=(u*iw-iw/2)/f*z;P[k*3+1]=-(v*ih-ih/2)/f*z;P[k*3+2]=-z;UV[k*2]=u;UV[k*2+1]=1-v;}
+  /* zemin düzlemi: alt bölgeden RANSAC */
+  const pts=[];for(let j=Math.round(GY*0.5);j<=GY;j+=2)for(let i=0;i<=GX;i+=3){const k=j*(GX+1)+i;pts.push([P[k*3],P[k*3+1],P[k*3+2]]);}
+  let best=null,bestN=0;const medZ=[...Z].sort((a,b)=>a-b)[Z.length>>1];const tol=0.025*medZ;
+  for(let it=0;it<400;it++){const a=pts[(Math.random()*pts.length)|0],b=pts[(Math.random()*pts.length)|0],q=pts[(Math.random()*pts.length)|0];
+    const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),C=new THREE.Vector3(...q);
+    const n=B.clone().sub(A).cross(C.clone().sub(A));if(n.length()<1e-9)continue;n.normalize();if(n.y<0)n.negate();
+    if(n.y<0.45)continue; /* yere benzemeyen (dik) düzlemleri ele */
+    const d=-n.dot(A);if(d<=0)continue; /* kamera düzlemin üstünde olmalı */
+    let cnt=0;for(const p of pts)if(Math.abs(n.x*p[0]+n.y*p[1]+n.z*p[2]+d)<tol)cnt++;
+    if(cnt>bestN){bestN=cnt;best={n,d};}}
+  floorFound=!!best&&bestN>pts.length*0.12;
+  if(!floorFound){const t=15*Math.PI/180;const n=new THREE.Vector3(0,Math.cos(t),Math.sin(t));let mnY=Infinity;
+    for(const p of pts){const s=n.x*p[0]+n.y*p[1]+n.z*p[2];if(s<mnY)mnY=s;}best={n,d:-mnY};}
+  /* dünya: zemin y=0, kamera (0,H,0) */
+  const q=new THREE.Quaternion().setFromUnitVectors(best.n,new THREE.Vector3(0,1,0));
+  /* sapma (yaw) olmasın: kameranın baktığı yön -z kalsın */
+  const fwd=new THREE.Vector3(0,0,-1).applyQuaternion(q);const yaw=Math.atan2(-fwd.x,-fwd.z);
+  q.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),-yaw));
+  const Hc=+$('camH').value;const s=Hc/best.d;
+  const m=new THREE.Matrix4().makeRotationFromQuaternion(q);m.premultiply(new THREE.Matrix4().makeScale(s,s,s));m.premultiply(new THREE.Matrix4().makeTranslation(0,Hc,0));
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('uv',new THREE.BufferAttribute(UV,2));
+  const idx=[];const R=1.10;
+  for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const a=j*(GX+1)+i,b=a+1,c2=a+GX+1,d2=c2+1;
+    const zs=[Z[a],Z[b],Z[c2],Z[d2]];const zmx=Math.max(...zs),zmn=Math.min(...zs);if(zmx/zmn>R)continue; /* derinlik kopukluğunda üçgeni atla */
+    idx.push(a,c2,b,b,c2,d2);}
+  g.setIndex(idx);g.applyMatrix4(m);g.computeBoundingSphere();
+  const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  photoMesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));scene.add(photoMesh);
+  sceneScale=s;
+  /* kamera: fotoğrafın çekildiği yer */
+  const camQ=q.clone();
+  cam.fov=2*Math.atan(ih/2/f)*180/Math.PI;cam.position.set(0,Hc,0);cam.quaternion.copy(camQ);cam.updateProjectionMatrix();
+  /* ışık rengi fotoğraftan */
+  const d=document.createElement('canvas');d.width=d.height=16;const h=d.getContext('2d');h.drawImage(c,0,0,16,16);const px=h.getImageData(0,0,16,16).data;
+  let r=0,gg=0,bb=0;for(let i=0;i<px.length;i+=4){r+=px[i];gg+=px[i+1];bb+=px[i+2];}const n=px.length/4;
+  const tint=new THREE.Color(`rgb(${r/n|0},${gg/n|0},${bb/n|0})`);hemi.color.set(0xffffff).lerp(tint,.35);hemi.groundColor.copy(tint).multiplyScalar(.5);
+  renderer.toneMappingExposure=Math.max(.55,Math.min(1.25,.55+((r+gg+bb)/3/n)/255*.9));
+  const et=new THREE.CanvasTexture(c);et.mapping=THREE.EquirectangularReflectionMapping;et.encoding=THREE.sRGBEncoding;scene.environment=pmrem.fromEquirectangular(et).texture;
+  /* ürünü fotoğrafın alt ortasındaki zemine koy */
+  item.visible=true;item.scale.setScalar(1);
+  let placed=false;for(const vy of [0.78,0.72,0.85,0.65]){if(placeAtNDC(0,1-2*vy)){placed=true;break;}}
+  if(!placed){item.position.set(0,0,-250);}
+  item.rotation.y=0;$('rot').value=0;
+  base={pos:cam.position.clone(),q:cam.quaternion.clone()};
+  const dist=cam.position.distanceTo(item.position);orbit.target.copy(cam.position).add(new THREE.Vector3(0,0,-dist).applyQuaternion(cam.quaternion));
+  orbit.reset();
+  resize();$('ctl').hidden=false;$('hint').hidden=false;
+  $('fmsg').textContent=floorFound?'':'Zemini tam bulamadım; ürünü zemine dokunarak yerleştirin, gerekirse "Fotoğraf yüksekliği" ile ayarlayın.';
+}
+let floorFound=false,sceneScale=1;
+
+/* ---------- dokunma, taşıma, döndürme ---------- */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),floorP=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+function setNDC(e){const r=stage.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);}
+function placeAtNDC(x,y){ndc.set(x,y);ray.setFromCamera(ndc,cam);const hit=photoMesh&&ray.intersectObject(photoMesh)[0];
+  let p=null;if(hit&&hit.point.y<30)p=hit.point;else{const h=new THREE.Vector3();if(ray.ray.intersectPlane(floorP,h)&&(!hit||h.distanceTo(cam.position)<hit.distance+20))p=h;}
+  if(!p)return false;item.position.set(p.x,0,p.z);return true;}
+const stage=$('stage');let mode=null,last=null,pts=new Map(),pinch=null;
+stage.addEventListener('pointerdown',e=>{if(!photoMesh)return;pts.set(e.pointerId,e);stage.setPointerCapture(e.pointerId);
+  if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),r:orbit.radius};mode='pinch';return;}
+  setNDC(e);ray.setFromCamera(ndc,cam);const onItem=ray.intersectObject(item,true).filter(h=>h.object!==ao).length>0;
+  mode=onItem?'move':'tap';last={x:e.clientX,y:e.clientY,t:Date.now(),moved:0};});
+stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,e);
+  if(mode==='pinch'&&pts.size===2){const [a,b]=[...pts.values()];orbit.radius=pinch.r*pinch.d/Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);orbit.apply();return;}
+  if(!last)return;const dx=e.clientX-last.x,dy=e.clientY-last.y;last.moved+=Math.abs(dx)+Math.abs(dy);
+  if(mode==='move'){setNDC(e);placeAtNDC(ndc.x,ndc.y);}
+  else if(last.moved>8){mode='orbit';orbit.az-=dx*0.004;orbit.el-=dy*0.003;orbit.apply();}
+  last.x=e.clientX;last.y=e.clientY;});
+const up=e=>{if(mode==='tap'&&last&&last.moved<=8){setNDC(e);if(!placeAtNDC(ndc.x,ndc.y))status('Ürünü koymak için zemine dokunun.');else status('');}
+  pts.delete(e.pointerId);if(pts.size===0){mode=null;last=null;}};
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);mode=null;last=null;});
+stage.addEventListener('wheel',e=>{if(!photoMesh)return;e.preventDefault();orbit.radius*=e.deltaY>0?1.06:0.94;orbit.apply();},{passive:false});
+
+/* sınırlı yörünge: fotoğrafın çekildiği yerden ±28° sağa-sola, ±14° yukarı-aşağı */
+const orbit={target:new THREE.Vector3(),az:0,el:0,radius:1,r0:1,off:null,
+  reset(){this.off=base.pos.clone().sub(this.target);this.r0=this.off.length();this.radius=this.r0;this.az=0;this.el=0;this.apply();},
+  apply(){if(!base)return;this.az=Math.max(-0.49,Math.min(0.49,this.az));this.el=Math.max(-0.24,Math.min(0.24,this.el));
+    this.radius=Math.max(this.r0*0.55,Math.min(this.r0*1.15,this.radius));
+    const o=this.off.clone().normalize();const right=new THREE.Vector3(1,0,0).applyQuaternion(base.q);
+    o.applyAxisAngle(new THREE.Vector3(0,1,0),this.az);o.applyAxisAngle(right.clone().applyAxisAngle(new THREE.Vector3(0,1,0),this.az),this.el);
+    cam.position.copy(this.target).addScaledVector(o,this.radius);
+    /* başlangıç yönünü koruyarak hedefe bak */
+    const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),this.az);const q2=new THREE.Quaternion().setFromAxisAngle(right.clone().applyAxisAngle(new THREE.Vector3(0,1,0),this.az),this.el);
+    cam.quaternion.copy(base.q).premultiply(q).premultiply(q2);}};
+
+$('rot').addEventListener('input',()=>{item.rotation.y=+$('rot').value*Math.PI/180;$('roto').textContent=$('rot').value+'°';});
+$('camH').addEventListener('change',()=>{$('camHo').textContent=$('camH').value+' cm';if(photo&&lastDepth)buildScene(photo,...lastDepth);});
+$('camH').addEventListener('input',()=>{$('camHo').textContent=$('camH').value+' cm';});
+$('reset').onclick=()=>{if(base){orbit.reset();}};
+
+/* ---------- giriş, kayıt, döngü ---------- */
+for(const id of ['cam','gal'])$(id).addEventListener('change',e=>{const f=e.target.files[0];if(f)handlePhoto(URL.createObjectURL(f));e.target.value='';});
+$('snap').onclick=()=>{renderer.render(scene,cam);const W=renderer.domElement.width,H=renderer.domElement.height;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(renderer.domElement,0,0);
+  const k=devicePixelRatio;g.fillStyle='rgba(43,33,28,.78)';g.fillRect(0,H-40*k,W,40*k);g.fillStyle='#f6f1ea';g.font=`${15*k}px Jost, sans-serif`;
+  const P=PRODUCTS[prod];g.fillText('Aurelya · '+P.name+(prod==='pura'?' ('+color+')':'')+' · aurelyahome.com',14*k,H-14*k);
+  const u=c.toDataURL('image/jpeg',.9);$('shot').src=u;$('dl').href=u;$('modal').hidden=false;};
+$('close').onclick=()=>$('modal').hidden=true;
+function resize(){const r=$('stage').getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;
+  if(photo){/* fotoğraf sahneyi kaplasın: dikey açı fotoğrafa ve kutuya göre */
+    const ia=photo.width/photo.height,f=Math.max(photo.width,photo.height)/2/Math.tan(HFOV/2);let vf=2*Math.atan(photo.height/2/f);
+    if(cam.aspect>ia)vf=2*Math.atan(Math.tan(vf/2)*ia/cam.aspect);cam.fov=vf*180/Math.PI;}
+  cam.updateProjectionMatrix();}
+new ResizeObserver(resize).observe($('stage'));
+(function loop(){requestAnimationFrame(loop);
+  if(item.visible){sun.target.position.copy(item.position);sun.position.set(item.position.x-120,320,item.position.z+200);shadowFloor.position.x=item.position.x;shadowFloor.position.z=item.position.z;}
+  renderer.render(scene,cam);})();
+window.__aurelyaLoad=src=>handlePhoto(src); /* test için */
+</script>
+</body>
+</html>
