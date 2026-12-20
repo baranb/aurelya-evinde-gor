@@ -42,9 +42,9 @@ const kol=[['luma','Luma Hardal Mozaik Yan Sehpa','hardal'],['tera','Tera Mozaik
  ['velora','Velora Yeşil Mozaik Yan Sehpa','yesil'],['umbra','Umbra Siyah Mozaik Yan Sehpa','siyah'],['rosera','Rosera Pembe Mozaik Yan Sehpa','pembe'],
  ];
 for(const[k,a,r]of kol)ekle(k,a,'26 × 26 × 45 cm',kolon(26,26,45),r);
-const minder=(g,d,y,h=4)=>[[0,y-h,0,g-.6,h-1.2,d-.6,'kumas'],[0,y-1.4,0,g-2,1.4,d-2,'kumas']];
+const minder=(g,d,y,h=6)=>[[0,y-h,0,g+.6,h-2.2,d+.6,'kumas'],[0,y-2.2,0,g-.8,1.2,d-.8,'kumas'],[0,y-1,0,g-3,.7,d-3,'kumas'],[0,y-.3,0,g-6,.3,d-6,'kumas']];
 for(const[k,a,r,kr]of[['umbra-sessa','Umbra Sessa Siyah Mozaik Puf','siyah',[22,22,24]],['luma-vessa','Luma Vessa Puf','hardal',[190,140,40]],['velora-sedra','Velora Sedra Puf','yesil',[30,80,50]],['elista-assis','Elista Assis Puf','beyaz',[232,229,220]]])
- ekle(k,a,'26 × 26 × 45 cm · minderli',[...kolon(26,26,41),...minder(26,26,45)],r,{kumas:kr,tile:4.3});
+ ekle(k,a,'26 × 26 × 45 cm · minderli',[...kolon(26,26,39),...minder(26,26,45)],r,{kumas:kr,tile:4.3});
 for(const[k,a,r]of[['tera-glass','Tera Glass Camlı Yan Sehpa','tera'],['elista-glass','Elista Glass Camlı Yan Sehpa','beyaz'],['aurora-glass','Aurora Glass Camlı Yan Sehpa','kirmizi'],['umbra-glass','Umbra Glass Camlı Yan Sehpa','siyah'],['velora-glass','Velora Glass Camlı Yan Sehpa','yesil']])
  ekle(k,a,'26 × 26 × 45 cm · cam 40 × 40 cm',[...kolon(26,26,44),...camUst(40,40,45)],r);
 for(const[k,a,r]of[['velora-cube','Velora Cube Yeşil Mozaik Küp','yesil'],['solena-cube','Solena Cube Turuncu Mozaik Küp','turuncu'],['aurora-cube','Aurora Cube Kırmızı Mozaik Küp','kirmizi'],['elista-cube','Elista Cube Beyaz Mozaik Küp','beyaz']])
