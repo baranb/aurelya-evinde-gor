@@ -1,0 +1,138 @@
+/* Aurelya 3D / Odanda g\u00f6r */
+(()=>{
+// Renkler [ta\u015f, derz]
+const R={hardal:[[196,148,38],[215,200,170]],tera:[[204,158,112],[220,210,195]],beyaz:[[238,235,227],[206,201,191]],kirmizi:[[158,34,32],[205,190,185]],yesil:[[38,102,62],[200,205,195]],
+ siyah:[[22,22,24],[72,72,74]],pembe:[[214,184,204],[226,218,222]],turuncu:[[226,112,40],[226,210,196]],mint:[[150,206,182],[222,230,224]],petrol:[[22,108,114],[200,210,208]],
+ cikolata:[[86,50,34],[170,150,135]],bordo:[[110,30,40],[205,195,190]],strata:[[205,122,62],[232,222,210]]};
+// \u015eekil yard\u0131mc\u0131lar\u0131 (cm). Her par\u00e7a: [x,y,z,g,y,d,malzeme]
+const kolon=(g,d,y,x=0,z=0)=>[[x,0,z,g,y,d,'m']];
+const camUst=(g,d,yUst,x=0,z=0)=>[[x,yUst-1,z,g,1,d,'c']];
+const kopru=(g,d,y,t=4)=>[[0,y-t,0,g,t,d,'m'],[-(g-t)/2,0,0,t,y-t,d,'m'],[(g-t)/2,0,0,t,y-t,d,'m']]; // U bank / konsol
+const konsol=(g,d,y,b=10)=>[[0,y-b,0,g,b,d,'m'],[-(g-b)/2,0,0,b,y-b,d,'m'],[(g-b)/2,0,0,b,y-b,d,'m']];
+const komodin=(g,d,y,t=3)=>[[0,y-t,0,g,t,d,'m'],[0,0,0,g,t,d,'m'],[-(g-t)/2,t,0,t,y-2*t,d,'m'],[(g-t)/2,t,0,t,y-2*t,d,'m'],[0,t,-(d-t)/2,g-2*t,y-2*t,t,'m']];
+const P={};
+const ekle=(k,ad,olcu,parca,renk,opt={})=>P[k]=Object.assign({ad,olcu,parca,renk},opt);
+const kol=[['luma','Luma Hardal Mozaik Yan Sehpa','hardal'],['tera','Tera Mozaik Yan Sehpa','tera'],['elista','Elista Beyaz Mozaik Yan Sehpa','beyaz'],['aurora','Aurora K\u0131rm\u0131z\u0131 Mozaik Yan Sehpa','kirmizi'],
+ ['velora','Velora Ye\u015fil Mozaik Yan Sehpa','yesil'],['umbra','Umbra Siyah Mozaik Yan Sehpa','siyah'],['rosera','Rosera Pembe Mozaik Yan Sehpa','pembe'],
+ ];
+for(const[k,a,r]of kol)ekle(k,a,'26 \u00d7 26 \u00d7 45 cm',kolon(26,26,45),r);
+const minder=(g,d,y,h=6)=>[[0,y-h,0,g+.6,h-2.2,d+.6,'kumas'],[0,y-2.2,0,g-.8,1.2,d-.8,'kumas'],[0,y-1,0,g-3,.7,d-3,'kumas'],[0,y-.3,0,g-6,.3,d-6,'kumas']];
+for(const[k,a,r,kr]of[['umbra-sessa','Umbra Sessa Siyah Mozaik Puf','siyah',[22,22,24]],['luma-vessa','Luma Vessa Puf','hardal',[190,140,40]],['velora-sedra','Velora Sedra Puf','yesil',[30,80,50]],['elista-assis','Elista Assis Puf','beyaz',[232,229,220]]])
+ ekle(k,a,'26 \u00d7 26 \u00d7 45 cm \u00b7 minderli',[...kolon(26,26,39),...minder(26,26,45)],r,{kumas:kr,tile:4.3});
+for(const[k,a,r]of[['tera-glass','Tera Glass Caml\u0131 Yan Sehpa','tera'],['elista-glass','Elista Glass Caml\u0131 Yan Sehpa','beyaz'],['aurora-glass','Aurora Glass Caml\u0131 Yan Sehpa','kirmizi'],['umbra-glass','Umbra Glass Caml\u0131 Yan Sehpa','siyah'],['velora-glass','Velora Glass Caml\u0131 Yan Sehpa','yesil']])
+ ekle(k,a,'26 \u00d7 26 \u00d7 45 cm \u00b7 cam 40 \u00d7 40 cm',[...kolon(26,26,44),...camUst(40,40,45)],r);
+for(const[k,a,r]of[['velora-cube','Velora Cube Ye\u015fil Mozaik K\u00fcp','yesil'],['solena-cube','Solena Cube Turuncu Mozaik K\u00fcp','turuncu'],['aurora-cube','Aurora Cube K\u0131rm\u0131z\u0131 Mozaik K\u00fcp','kirmizi'],['elista-cube','Elista Cube Beyaz Mozaik K\u00fcp','beyaz']])
+ ekle(k,a,'40 \u00d7 40 \u00d7 40 cm',kolon(40,40,40),r);
+for(const[k,a,r]of[['velora-cube-mini','Velora Cube Mini','yesil'],['aurora-cube-mini','Aurora Cube Mini','kirmizi'],['elista-cube-mini','Elista Cube Mini','beyaz']])
+ ekle(k,a,'31,5 \u00d7 31,5 \u00d7 31,5 cm',kolon(31.5,31.5,31.5),r);
+for(const[k,a,r]of[['strata','Strata Turuncu Mozaik Sehpa','strata'],['strata-1','Strata Beyaz Mozaik Sehpa','beyaz'],['strata-2','Strata Siyah Mozaik Sehpa','siyah']])
+ ekle(k,a,'31,5 \u00d7 31,5 \u00d7 31,5 cm',kolon(31.5,31.5,31.5),r,{tile:5});
+ekle('initium','Initium Satran\u00e7 Desenli Mozaik Sehpa','30 \u00d7 30 \u00d7 45 cm',kolon(30,30,45),'beyaz',{tile:5,desen:'satranc'});
+ekle('initium-mini','Initium Mini Satran\u00e7 Desenli K\u00fcp','30 \u00d7 30 \u00d7 30 cm',kolon(30,30,30),'beyaz',{tile:5,desen:'satranc'});
+ekle('noctra','Noctra Siyah Mozaik Orta Sehpa','90 \u00d7 70 \u00d7 35 cm',kolon(90,70,35),'siyah');
+ekle('aurexia','Aurexia Beyaz Mozaik Orta Sehpa','90 \u00d7 70 \u00d7 35 cm',kolon(90,70,35),'beyaz');
+ekle('rosera-bedside','Rosera Lila Mozaik Komodin','40 \u00d7 30 \u00d7 44 cm',komodin(40,30,44),'pembe');
+for(const[k,a,r]of[['elara-dresuar','Elara Beyaz Mozaik Dresuar','beyaz'],['nova-dresuar','Nova Siyah Mozaik Dresuar','siyah'],['greva-dresuar','Greva Mint Ye\u015fili Mozaik Dresuar','mint'],['truva-dresuar','Truva Kahverengi Mozaik Dresuar','cikolata'],['sovena-dresuar','Sovena Alt\u0131n Sar\u0131s\u0131 Mozaik Dresuar','hardal'],['supernova-dresuar','Supernova Renkli Mozaik Dresuar','beyaz']])
+ ekle(k,a,'48 \u00d7 20 \u00d7 81 cm',konsol(48,20,81),r,k==='supernova-dresuar'?{desen:'renkli'}:{});
+ekle('aeria-orta-sehpa','Aeria Beyaz Mozaik Orta Sehpa','100 \u00d7 31 \u00d7 31 cm',kopru(100,31,31),'beyaz');
+for(const[k,a,r]of[['vireya-orta-sehpa','Vireya Ye\u015fil Mozaik Orta Sehpa','yesil'],['savira-orta-sehpa','Savira Hardal Mozaik Orta Sehpa','hardal'],['noira-orta-sehpa','Noira Siyah Mozaik Orta Sehpa','siyah'],['thalora-orta-sehpa','Thalora Petrol Ye\u015fili Mozaik Orta Sehpa','petrol'],['mirela-orta-sehpa','Mirela Mint Ye\u015fili Mozaik Orta Sehpa','mint']])
+ ekle(k,a,'79 \u00d7 37 \u00d7 37 cm',kopru(79,37,37),r);
+const aera=r=>[...kolon(15,15,30,-35,-35),...kolon(15,15,30,35,-35),...kolon(15,15,30,-35,35),...kolon(15,15,30,35,35),...camUst(100,100,31)];
+for(const[k,a,r]of[['aera-orta-sehpa','Aera Ye\u015fil Mozaik Cam Orta Sehpa','yesil'],['aera-orta-sehpa-1','Aera Turuncu Mozaik Cam Orta Sehpa','turuncu'],['aera-orta-sehpa-2','Aera K\u0131rm\u0131z\u0131 Mozaik Cam Orta Sehpa','kirmizi'],['aera-orta-sehpa-3','Aera Beyaz Mozaik Cam Orta Sehpa','beyaz']])
+ ekle(k,a,'100 \u00d7 100 \u00d7 31 cm',aera(r),r);
+ekle('umbra-trio','Umbra Trio Siyah Mozaik Sehpa','78 \u00d7 26 \u00d7 45 cm \u00b7 cam \u00fcst',[...kolon(26,26,44,-27),...kolon(26,26,44,0),...kolon(26,26,44,27),...camUst(100,45,45)],'siyah');
+ekle('velora-trio','Velora Trio Ye\u015fil Mozaik Sehpa','78 \u00d7 26 \u00d7 45 cm \u00b7 cam \u00fcst',[...kolon(26,26,44,-27),...kolon(26,26,44,0),...kolon(26,26,44,27),...camUst(100,45,45)],'yesil');
+ekle('velora-duo','Velora Duo Ye\u015fil Mozaik Orta Sehpa','2 kolon 26 \u00d7 26 \u00d7 45 cm \u00b7 cam \u00fcst',[...kolon(26,26,44,-25),...kolon(26,26,44,25),...camUst(100,50,45)],'yesil');
+
+function tex(o){const per=o.desen==='renkli'?8:4,n=512,ts=n/per,g=Math.max(5,Math.round(ts*.09));const[b,gr]=R[o.renk];
+ const pal=[[214,64,52],[240,180,40],[40,120,190],[60,160,90],[236,233,224],[230,120,40],[30,30,34],[200,90,160]];let s=7;const rnd=()=>(s=(s*9301+49297)%233280)/233280;
+ const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
+ const m=document.createElement('canvas');m.width=m.height=n;const y=m.getContext('2d');
+ const r=document.createElement('canvas');r.width=r.height=n;const z=r.getContext('2d');
+ const ci=x.createImageData(n,n),mi=y.createImageData(n,n),ni=z.createImageData(n,n);const cols=[];
+ for(let j=0;j<per;j++)for(let i=0;i<per;i++){let col=b;if(o.desen==='satranc')col=(i+j)%2?[24,24,26]:[238,235,227];if(o.desen==='renkli')col=pal[Math.floor(rnd()*pal.length)];
+  const v=1+(rnd()-.5)*.12,h=(rnd()-.5)*8*(col[0]+col[1]+col[2])/765;cols.push([col[0]*v+h,col[1]*v,col[2]*v-h].map(q=>Math.max(0,Math.min(255,q))))}
+ for(let py=0;py<n;py++)for(let px=0;px<n;px++){const ti=Math.floor(px/ts),tj=Math.floor(py/ts),lx=px-ti*ts,ly=py-tj*ts,k=(py*n+px)*4;
+  const dx=Math.min(lx,ts-1-lx)-g/2,dy=Math.min(ly,ts-1-ly)-g/2,d=Math.min(dx,dy);
+  let nx=0,ny=0,ao=1;
+  if(d<0){const gv=.82+((px*7+py*13)%17)/120;ci.data[k]=gr[0]*gv;ci.data[k+1]=gr[1]*gv;ci.data[k+2]=gr[2]*gv;mi.data[k+1]=235}
+  else{const col=cols[tj*per+ti];const bev=4;if(d<bev){const t=1-d/bev,sl=t*t*.9;if(dx<dy){nx=lx<ts/2?-sl:sl}else{ny=ly<ts/2?sl:-sl};ao=.78+.22*(d/bev)}
+   const sp=1+((px*31+py*17)%23-11)/900,hl=1+.05*(1-ly/ts);for(let q=0;q<3;q++)ci.data[k+q]=Math.min(255,col[q]*ao*sp*hl);mi.data[k+1]=d<1.5?120:38}
+  ci.data[k+3]=255;mi.data[k+3]=255;mi.data[k]=255;
+  const l=Math.hypot(nx,ny,1);ni.data[k]=(nx/l*.5+.5)*255;ni.data[k+1]=(ny/l*.5+.5)*255;ni.data[k+2]=(1/l*.5+.5)*255;ni.data[k+3]=255}
+ x.putImageData(ci,0,0);y.putImageData(mi,0,0);z.putImageData(ni,0,0);return[c,r,m]}
+const png=c=>new Promise(o=>c.toBlob(b=>b.arrayBuffer().then(o),'image/png'));
+function geo(list,tw,th){const P=[],N=[],T=[],I=[];th=th||tw;
+ for(const[bx,by,bz,W,H,D,,rot]of list){const cx=bx/100,cy=(by+H/2)/100,w=W/200,h=H/200,z0=(bz-D/2)/100,z1=(bz+D/2)/100,x0=-w,x1=w,y0=-h,y1=h;
+  const ra=(rot||0)*Math.PI/180,co=Math.cos(ra),si=Math.sin(ra),tr=v=>[cx+v[0]*co-v[1]*si,cy+v[0]*si+v[1]*co,v[2]],tn=n=>[n[0]*co-n[1]*si,n[0]*si+n[1]*co,n[2]];
+  const F=[[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1],W,H],[[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[0,0,-1],W,H],
+   [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0],D,H],[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0],D,H],
+   [[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0],W,D],[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-1,0],W,D]];
+  for(const[a,b,c,d,n,fw,fh]of F){const s=P.length/3;for(const v of[a,b,c,d])P.push(...tr(v));const nn=tn(n);for(let q=0;q<4;q++)N.push(...nn);const uw=fw/tw,uh=fh/th;T.push(0,uh,uw,uh,uw,0,0,0);I.push(s,s+1,s+2,s,s+2,s+3)}}
+ return{P,N,T,I}}
+function tuglaTex(){const n=128,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='rgb(214,228,230)';x.fillRect(0,0,n,n);
+ x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=7;x.strokeRect(3,3,n-6,n-6);x.strokeStyle='rgba(150,175,180,.5)';x.lineWidth=2;
+ for(let i=0;i<6;i++){x.beginPath();x.moveTo(12,20+i*17);x.bezierCurveTo(45,8+i*17,80,34+i*17,116,18+i*17);x.stroke()}return c}
+function seritTex(){const n=128,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
+ for(let i=0;i<4;i++){x.fillStyle=i%2?'rgb(78,50,30)':'rgb(200,164,112)';x.fillRect(i*32,0,32,n)}x.globalAlpha=.12;x.strokeStyle='#000';for(let i=0;i<40;i++){x.beginPath();const px=(i*37)%n;x.moveTo(px,0);x.lineTo(px+3,n);x.stroke()}return c}
+function mermerTex(){const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='rgb(26,28,32)';x.fillRect(0,0,n,n);let s=11;const R=()=>(s=(s*9301+49297)%233280)/233280;
+ for(let i=0;i<2600;i++){const v=60+R()*120;x.fillStyle=`rgba(${v},${v+4},${v+10},${.25+R()*.5})`;x.fillRect(R()*n,R()*n,1+R()*3,1+R()*3)}
+ x.strokeStyle='rgba(170,175,185,.35)';x.lineWidth=1;for(let i=0;i<5;i++){x.beginPath();let px=R()*n,py=0;x.moveTo(px,py);while(py<n){px+=(R()-.5)*24;py+=8+R()*14;x.lineTo(px,py)}x.stroke()}return c}
+const MAT={c:{pbrMetallicRoughness:{baseColorFactor:[.85,.95,.93,.28],metallicFactor:0,roughnessFactor:.05},alphaMode:'BLEND',doubleSided:true},
+ gb:{tex:tuglaTex,t:19,pbrMetallicRoughness:{baseColorFactor:[1,1,1,.6],metallicFactor:0,roughnessFactor:.12},alphaMode:'BLEND',doubleSided:true},
+ ayna:{pbrMetallicRoughness:{baseColorFactor:[.97,.97,.98,1],metallicFactor:1,roughnessFactor:.04}},
+ galv:{pbrMetallicRoughness:{baseColorFactor:[.82,.83,.85,1],metallicFactor:1,roughnessFactor:.32}},
+ sm:{pbrMetallicRoughness:{baseColorFactor:[.03,.03,.03,1],metallicFactor:.7,roughnessFactor:.45}},
+ mermer:{tex:mermerTex,t:30,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.2}},
+ ahsap:{pbrMetallicRoughness:{baseColorFactor:[.55,.36,.2,1],metallicFactor:0,roughnessFactor:.7}},
+ serit:{tex:seritTex,t:20,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.6}},
+ kadife:{pbrMetallicRoughness:{baseColorFactor:[.45,.12,.07,1],metallicFactor:0,roughnessFactor:.85}},
+ isik:{pbrMetallicRoughness:{baseColorFactor:[1,.85,.6,1],metallicFactor:0,roughnessFactor:1},emissiveFactor:[1,.72,.4]}};
+const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
+async function glb(o){const k=(o.desen==='renkli'?8:4),tile=(o.tile||2.5)*k,tileH=(o.tileH||o.tile||2.5)*k;
+ const keys=[...new Set(o.parca.map(p=>p[6]))];const acc=[],views=[],chunks=[];let off=0;
+ const add=(buf)=>{views.push({buffer:0,byteOffset:off,byteLength:buf.byteLength});chunks.push(buf);const pad=(4-buf.byteLength%4)%4;if(pad)chunks.push(new ArrayBuffer(pad));off+=buf.byteLength+pad;return views.length-1};
+ const prims=[],mats=[],images=[],textures=[];const addTex=async c=>{images.push({bufferView:add(await png(c)),mimeType:'image/png'});textures.push({source:images.length-1,sampler:0});return textures.length-1};
+ for(const key of keys){const parts=o.parca.filter(p=>p[6]===key);let g,mat;
+  if(key==='m'){g=geo(parts,tile,tileH);const t=tex(o);const a=await addTex(t[0]),b=await addTex(t[1]),c=await addTex(t[2]);
+   mat={name:'mozaik',pbrMetallicRoughness:{baseColorTexture:{index:a},metallicRoughnessTexture:{index:c},metallicFactor:0,roughnessFactor:1},normalTexture:{index:b}}}
+  else if(key==='kumas'){g=geo(parts,100);const r=o.kumas||[236,233,226];mat={name:'kumas',pbrMetallicRoughness:{baseColorFactor:[...r.map(lin),1],metallicFactor:0,roughnessFactor:1}}}
+  else{const M=MAT[key];g=geo(parts,M.t||100);mat=JSON.parse(JSON.stringify(Object.assign({},M,{tex:undefined,t:undefined})));mat.name=key;if(M.tex)mat.pbrMetallicRoughness.baseColorTexture={index:await addTex(M.tex())}}
+  mats.push(mat);let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<g.P.length;i+=3)for(let q=0;q<3;q++){mn[q]=Math.min(mn[q],g.P[i+q]);mx[q]=Math.max(mx[q],g.P[i+q])}
+  const a0=acc.length;acc.push({bufferView:add(new Uint16Array(g.I).buffer),componentType:5123,count:g.I.length,type:'SCALAR'},{bufferView:add(new Float32Array(g.P).buffer),componentType:5126,count:g.P.length/3,type:'VEC3',min:mn,max:mx},
+   {bufferView:add(new Float32Array(g.N).buffer),componentType:5126,count:g.N.length/3,type:'VEC3'},{bufferView:add(new Float32Array(g.T).buffer),componentType:5126,count:g.T.length/2,type:'VEC2'});
+  prims.push({attributes:{POSITION:a0+1,NORMAL:a0+2,TEXCOORD_0:a0+3},indices:a0,material:mats.length-1})}
+ const j={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,name:o.ad}],meshes:[{primitives:prims}],materials:mats,
+  samplers:[{magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497}],accessors:acc,bufferViews:views,buffers:[{byteLength:off}]};
+ if(images.length){j.images=images;j.textures=textures}
+ let js=new TextEncoder().encode(JSON.stringify(j));const jp=(4-js.length%4)%4;js=new Uint8Array([...js,...Array(jp).fill(32)]);
+ const bin=new Uint8Array(off);let p=0;for(const c of chunks){bin.set(new Uint8Array(c),p);p+=c.byteLength}
+ const total=28+js.length+bin.length,out=new Uint8Array(total),dv=new DataView(out.buffer);
+ dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,total,true);dv.setUint32(12,js.length,true);dv.setUint32(16,0x4E4F534A,true);out.set(js,20);
+ dv.setUint32(20+js.length,bin.length,true);dv.setUint32(24+js.length,0x004E4942,true);out.set(bin,28+js.length);
+ return URL.createObjectURL(new Blob([out],{type:'model/gltf-binary'}))}
+
+const slug=()=>decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,''));
+let mvYuk=null;const mvYukle=()=>mvYuk||(mvYuk=new Promise((ok,no)=>{if(customElements.get('model-viewer'))return ok();const sc=document.createElement('script');sc.type='module';sc.src='https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js';sc.onload=()=>customElements.whenDefined('model-viewer').then(ok);sc.onerror=no;document.head.appendChild(sc)}));
+const css=`.aur3d-btn{width:100%;margin-top:10px;padding:14px 16px;border:1px solid #1d1b18;background:#fff;color:#1d1b18;font:600 14px/1 inherit;letter-spacing:.06em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.aur3d-btn:hover{background:#1d1b18;color:#fff}
+.aur3d-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(20,18,16,.55);display:flex;align-items:center;justify-content:center}
+.aur3d-box{position:relative;width:min(760px,94vw);height:min(720px,88vh);background:#f7f4ee;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;font-family:inherit}
+.aur3d-hd{padding:14px 52px 6px 18px;color:#1d1b18}.aur3d-hd b{display:block;font-size:17px;font-weight:600}.aur3d-hd span{font-size:13px;color:#77716a}
+.aur3d-x{position:absolute;top:10px;right:12px;width:36px;height:36px;border:0;border-radius:50%;background:#fff;font-size:20px;cursor:pointer;color:#1d1b18}
+.aur3d-box model-viewer{flex:1;width:100%;background:radial-gradient(#fff,#ece7de)}
+.aur3d-ar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#1d1b18;color:#fff;border:0;border-radius:999px;padding:14px 22px;font-size:15px;font-weight:600}
+.aur3d-not{font-size:12px;color:#77716a;text-align:center;padding:8px 14px 12px;margin:0}`;
+function ac(k){const o=P[k];const ov=document.createElement('div');ov.className='aur3d-ov';
+ ov.innerHTML='<div class="aur3d-box"><button class="aur3d-x" aria-label="Kapat">\u00d7</button><div class="aur3d-hd"><b></b><span></span></div><model-viewer camera-controls touch-action="pan-y" shadow-intensity="1" shadow-softness=".8" exposure="1.05" environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" auto-rotate auto-rotate-delay="1500" rotation-per-second="12deg"><button slot="ar-button" class="aur3d-ar">\ud83d\udcf1 Odanda g\u00f6r</button></model-viewer><p class="aur3d-not">\u00c7evirmek i\u00e7in s\u00fcr\u00fckle. Telefonda "Odanda g\u00f6r"e bas\u0131p kameray\u0131 yere tutarsan \u00fcr\u00fcn ger\u00e7ek \u00f6l\u00e7\u00fcs\u00fcyle odana yerle\u015fir.</p></div>';
+ ov.querySelector('b').textContent=o.ad;ov.querySelector('span').textContent='\u00d6l\u00e7\u00fcler: '+o.olcu;const mv=ov.querySelector('model-viewer');mv.alt=o.ad+' 3D modeli';
+ const kapat=()=>{ov.remove();document.documentElement.style.overflow=''};ov.querySelector('.aur3d-x').onclick=kapat;ov.onclick=e=>{if(e.target===ov)kapat()};
+ document.body.appendChild(ov);document.documentElement.style.overflow='hidden';
+ mvYukle().then(()=>glb(o)).then(u=>{mv.src=u}).catch(()=>{})}
+function tak(){const k=slug();const var_=document.querySelector('.aur3d-btn');if(var_&&var_.dataset.k!==k)var_.remove();if(!P[k]||document.querySelector('.aur3d-btn'))return;
+ const box=document.querySelector('.product-detail-page-buy-box')||document.querySelector('.add-to-cart')?.parentElement;if(!box)return;
+ const b=document.createElement('button');b.type='button';b.className='aur3d-btn';b.dataset.k=k;b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>3D G\u00d6R \u00b7 ODANDA G\u00d6R';
+ b.onclick=()=>ac(k);box.insertAdjacentElement('afterend',b)}
+const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+tak();new MutationObserver(()=>{clearTimeout(window.__aur3dT);window.__aur3dT=setTimeout(tak,250)}).observe(document.body,{childList:true,subtree:true});
+})();
