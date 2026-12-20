@@ -77,7 +77,7 @@ ekle('tita-monolith','Tita Monolith Galvaniz Yan Sehpa','30 × 30 × 60 cm',[[0,
 ekle('ferra','Ferra Siyah Metal Yan Sehpa','30 × 30 × 70 cm',[[0,69,0,30,1,30,'sm'],[0,0,0,30,1,30,'sm'],[-14.5,1,0,1,68,30,'sm']],'siyah');
 {const a=Math.atan2(13.5,37)*180/Math.PI,L=Math.hypot(13.5,37);
  ekle('wexa-black','Wexa Black Siyah Metal Yan Sehpa – W Form','54 × 40 × 37 cm',[-20.25,-6.75,6.75,20.25].map((x,i)=>[x,18.5-L/2,0,1,L,40,'sm',i%2?-a:a]),'siyah')}
-ekle('litha','Litha Mermer ve Paslanmaz Yan Sehpa','30 × 30 × 60 cm',[[-14,0,0,2,60,30,'mermer'],[1,59,0,28,1,30,'galv']],'beyaz');
+ekle('litha','Litha Mermer ve Paslanmaz Yan Sehpa','30 × 30 × 60 cm',[[0,59,0,30,1,30,'galv'],[14.25,0,6,1.5,59,18,'galv'],[6,0,14.25,18,59,1.5,'mermer']],'beyaz');
 const vet=(L)=>[[0,38,0,L,8,38,'gb'],...[-1,1].flatMap(sx=>[-1,1].map(sz=>[sx*(L/2-4),0,sz*9.5,8,38,19,'gb']))];
 ekle('vetria','Vetria Cam Tuğla Orta Sehpa','57 × 38 × 46 cm',vet(57),'beyaz');
 ekle('vetria-mini','Vetria Mini Cam Tuğla Yan Sehpa','38 × 38 × 46 cm',vet(38),'beyaz');
@@ -103,6 +103,8 @@ ekle('pura-dresuar-1','Pura Siyah Seramik Karo Dresuar','100 × 50 × 75 cm'+Y,[
 ekle('ciela','Ciela Aynalı Peluş Orta Sehpa','100 × 100 × 35 cm'+Y,[[0,0,0,72,33,72,'ayna'],[0,0,-42.5,100,35,15,'kumas'],[0,0,42.5,100,35,15,'kumas'],[-42.5,0,0,15,35,70,'kumas'],[42.5,0,0,15,35,70,'kumas']],'beyaz',{kumas:[245,244,240]});
 ekle('rovena','Rovena Kadife Berjer','80 × 85 × 75 cm'+Y,[[0,6,5,80,36,75,'kadife'],[0,6,-32,80,69,21,'kadife'],[0,0,0,70,6,70,'sm']],'beyaz');
 
+// Cam tuğla ürünler taranana kadar gizli
+for(const k in P)if(P[k].parca.some(p=>p[6]==='gb'))delete P[k];
 function tex(o){const n=128,g=6,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');const[b,gr]=R[o.renk];
  const per=o.desen==='satranc'?2:o.desen==='renkli'?4:1,ts=n/per;x.fillStyle=`rgb(${gr})`;x.fillRect(0,0,n,n);
  const pal=[[214,64,52],[240,180,40],[40,120,190],[60,160,90],[236,233,224],[230,120,40],[30,30,34],[200,90,160]];let s=7;
@@ -127,12 +129,15 @@ function tuglaTex(){const n=128,c=document.createElement('canvas');c.width=c.hei
  for(let i=0;i<6;i++){x.beginPath();x.moveTo(12,20+i*17);x.bezierCurveTo(45,8+i*17,80,34+i*17,116,18+i*17);x.stroke()}return c}
 function seritTex(){const n=128,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
  for(let i=0;i<4;i++){x.fillStyle=i%2?'rgb(78,50,30)':'rgb(200,164,112)';x.fillRect(i*32,0,32,n)}x.globalAlpha=.12;x.strokeStyle='#000';for(let i=0;i<40;i++){x.beginPath();const px=(i*37)%n;x.moveTo(px,0);x.lineTo(px+3,n);x.stroke()}return c}
+function mermerTex(){const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='rgb(26,28,32)';x.fillRect(0,0,n,n);let s=11;const R=()=>(s=(s*9301+49297)%233280)/233280;
+ for(let i=0;i<2600;i++){const v=60+R()*120;x.fillStyle=`rgba(${v},${v+4},${v+10},${.25+R()*.5})`;x.fillRect(R()*n,R()*n,1+R()*3,1+R()*3)}
+ x.strokeStyle='rgba(170,175,185,.35)';x.lineWidth=1;for(let i=0;i<5;i++){x.beginPath();let px=R()*n,py=0;x.moveTo(px,py);while(py<n){px+=(R()-.5)*24;py+=8+R()*14;x.lineTo(px,py)}x.stroke()}return c}
 const MAT={c:{pbrMetallicRoughness:{baseColorFactor:[.85,.95,.93,.28],metallicFactor:0,roughnessFactor:.05},alphaMode:'BLEND',doubleSided:true},
  gb:{tex:tuglaTex,t:19,pbrMetallicRoughness:{baseColorFactor:[1,1,1,.6],metallicFactor:0,roughnessFactor:.12},alphaMode:'BLEND',doubleSided:true},
  ayna:{pbrMetallicRoughness:{baseColorFactor:[.97,.97,.98,1],metallicFactor:1,roughnessFactor:.04}},
  galv:{pbrMetallicRoughness:{baseColorFactor:[.82,.83,.85,1],metallicFactor:1,roughnessFactor:.32}},
  sm:{pbrMetallicRoughness:{baseColorFactor:[.03,.03,.03,1],metallicFactor:.7,roughnessFactor:.45}},
- mermer:{pbrMetallicRoughness:{baseColorFactor:[.12,.13,.14,1],metallicFactor:0,roughnessFactor:.25}},
+ mermer:{tex:mermerTex,t:30,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.2}},
  ahsap:{pbrMetallicRoughness:{baseColorFactor:[.55,.36,.2,1],metallicFactor:0,roughnessFactor:.7}},
  serit:{tex:seritTex,t:20,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.6}},
  kadife:{pbrMetallicRoughness:{baseColorFactor:[.45,.12,.07,1],metallicFactor:0,roughnessFactor:.85}},
