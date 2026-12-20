@@ -25,10 +25,50 @@ model-viewer{width:100%;height:62vh;min-height:360px;background:radial-gradient(
 <div class="list" id="list"></div>
 </main>
 <script>
-const U={noctra:{ad:'Noctra Siyah Mozaik Orta Sehpa',olcu:'90 × 70 × 35 cm'},elista:{ad:'Elista Beyaz Mozaik Yan Sehpa',olcu:'26 × 26 × 45 cm'}};
+// Ürünler: ölçüler cm (G=genişlik, D=derinlik, Y=yükseklik); parcalar: [x,y,z,g,y,d] cm, merkez-alt referanslı
+const U={
+ noctra:{ad:'Noctra Siyah Mozaik Orta Sehpa',g:90,d:70,y:35,renk:[22,22,24],derz:[70,70,72]},
+ elista:{ad:'Elista Beyaz Mozaik Yan Sehpa',g:26,d:26,y:45,renk:[236,233,224],derz:[205,200,190]}
+};
+const TILE=2.5;
+function tex(base,grout){const n=128,g=6,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
+ x.fillStyle=`rgb(${grout})`;x.fillRect(0,0,n,n);const gr=x.createLinearGradient(0,0,0,n);
+ gr.addColorStop(0,`rgb(${base.map(v=>Math.min(255,v+14))})`);gr.addColorStop(1,`rgb(${base})`);x.fillStyle=gr;x.fillRect(g/2,g/2,n-g,n-g);
+ const m=document.createElement('canvas');m.width=m.height=n;const y=m.getContext('2d');y.fillStyle='rgb(0,230,0)';y.fillRect(0,0,n,n);y.fillStyle='rgb(0,60,0)';y.fillRect(g/2,g/2,n-g,n-g);
+ const r=document.createElement('canvas');r.width=r.height=n;const z=r.getContext('2d');const id=z.createImageData(n,n);
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const e=g/2+1.5;let nx=0,ny=0;if(i<e)nx=-.6;else if(i>n-1-e)nx=.6;if(j<e)ny=.6;else if(j>n-1-e)ny=-.6;const l=Math.hypot(nx,ny,1),k=(j*n+i)*4;
+  id.data[k]=(nx/l*.5+.5)*255;id.data[k+1]=(ny/l*.5+.5)*255;id.data[k+2]=(1/l*.5+.5)*255;id.data[k+3]=255}
+ z.putImageData(id,0,0);return[c,r,m]}
+const png=c=>new Promise(o=>c.toBlob(b=>b.arrayBuffer().then(o),'image/png'));
+function boxes(u){return u.parcalar||[[0,0,0,u.g,u.y,u.d]]}
+async function glb(u){
+ const P=[],N=[],T=[],I=[];
+ for(const[bx,by,bz,W,H,D]of boxes(u)){const x0=(bx-W/2)/100,x1=(bx+W/2)/100,y0=by/100,y1=(by+H)/100,z0=(bz-D/2)/100,z1=(bz+D/2)/100;
+  const F=[[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1],W,H],[[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[0,0,-1],W,H],
+   [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0],D,H],[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0],D,H],[[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0],W,D]];
+  for(const[a,b,c,d,n,w,h]of F){const s=P.length/3;P.push(...a,...b,...c,...d);for(let q=0;q<4;q++)N.push(...n);const uw=w/TILE,uh=h/TILE;T.push(0,uh,uw,uh,uw,0,0,0);I.push(s,s+1,s+2,s,s+2,s+3)}}
+ const imgs=await Promise.all(tex(u.renk,u.derz).map(png));
+ const parts=[new Uint16Array(I).buffer,new Float32Array(P).buffer,new Float32Array(N).buffer,new Float32Array(T).buffer,...imgs];
+ const views=[],chunks=[];let off=0;for(const p of parts){views.push({buffer:0,byteOffset:off,byteLength:p.byteLength});chunks.push(p);const pad=(4-p.byteLength%4)%4;if(pad)chunks.push(new ArrayBuffer(pad));off+=p.byteLength+pad}
+ let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<P.length;i+=3)for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],P[i+k]);mx[k]=Math.max(mx[k],P[i+k])}
+ const j={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,name:u.ad}],
+  meshes:[{primitives:[{attributes:{POSITION:1,NORMAL:2,TEXCOORD_0:3},indices:0,material:0}]}],
+  materials:[{name:'mozaik',pbrMetallicRoughness:{baseColorTexture:{index:0},metallicRoughnessTexture:{index:2},metallicFactor:0,roughnessFactor:1},normalTexture:{index:1}}],
+  samplers:[{magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497}],
+  textures:[{source:0,sampler:0},{source:1,sampler:0},{source:2,sampler:0}],
+  images:[{bufferView:4,mimeType:'image/png'},{bufferView:5,mimeType:'image/png'},{bufferView:6,mimeType:'image/png'}],
+  accessors:[{bufferView:0,componentType:5123,count:I.length,type:'SCALAR'},{bufferView:1,componentType:5126,count:P.length/3,type:'VEC3',min:mn,max:mx},
+   {bufferView:2,componentType:5126,count:N.length/3,type:'VEC3'},{bufferView:3,componentType:5126,count:T.length/2,type:'VEC2'}],
+  bufferViews:views,buffers:[{byteLength:off}]};
+ let js=new TextEncoder().encode(JSON.stringify(j));const jp=(4-js.length%4)%4;js=new Uint8Array([...js,...Array(jp).fill(32)]);
+ const bin=new Uint8Array(off);let o=0;for(const c of chunks){bin.set(new Uint8Array(c),o);o+=c.byteLength}
+ const total=12+8+js.length+8+bin.length,out=new Uint8Array(total),dv=new DataView(out.buffer);
+ dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,total,true);dv.setUint32(12,js.length,true);dv.setUint32(16,0x4E4F534A,true);out.set(js,20);
+ dv.setUint32(20+js.length,bin.length,true);dv.setUint32(24+js.length,0x004E4942,true);out.set(bin,28+js.length);
+ return URL.createObjectURL(new Blob([out],{type:'model/gltf-binary'}))}
 const q=new URLSearchParams(location.search).get('u')||'noctra';const k=U[q]?q:'noctra',u=U[k];
-document.title=u.ad+' · Odanda gör';ad.textContent=u.ad;olcu.textContent='Ölçüler (G×D×Y): '+u.olcu;
-mv.src=k+'.glb';mv.alt=u.ad+' 3D modeli';
+document.title=u.ad+' · Odanda gör';ad.textContent=u.ad;olcu.textContent='Ölçüler (G×D×Y): '+u.g+' × '+u.d+' × '+u.y+' cm';
+mv.alt=u.ad+' 3D modeli';glb(u).then(s=>mv.src=s);
 list.innerHTML=Object.entries(U).map(([s,x])=>'<a href="?u='+s+'"'+(s===k?' class="on"':'')+'>'+x.ad.split(' ')[0]+'</a>').join('');
 mv.addEventListener('load',()=>{if(!mv.canActivateAR)noar.style.display='block'});
 </script></body></html>
