@@ -112,7 +112,7 @@ async function glb(o){const k=(o.desen==='renkli'?8:4),tile=(o.tile||2.5)*k,tile
  dv.setUint32(20+js.length,bin.length,true);dv.setUint32(24+js.length,0x004E4942,true);out.set(bin,28+js.length);
  return URL.createObjectURL(new Blob([out],{type:'model/gltf-binary'}))}
 
-delete P['umbra-sessa'];
+for(const k of['umbra-sessa','luma-vessa','velora-sedra','elista-assis'])delete P[k];
 const slug=()=>decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,''));
 let mvYuk=null;const mvYukle=()=>mvYuk||(mvYuk=new Promise((ok,no)=>{if(customElements.get('model-viewer'))return ok();const sc=document.createElement('script');sc.type='module';sc.src='https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js';sc.onload=()=>customElements.whenDefined('model-viewer').then(ok);sc.onerror=no;document.head.appendChild(sc)}));
 const css=`.aur3d-btn{width:100%;margin-top:10px;padding:14px 16px;border:1px solid #1d1b18;background:#fff;color:#1d1b18;font:600 14px/1 inherit;letter-spacing:.06em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
