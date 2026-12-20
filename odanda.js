@@ -88,7 +88,7 @@ const MAT={c:{pbrMetallicRoughness:{baseColorFactor:[.85,.95,.93,.28],metallicFa
  ayna:{pbrMetallicRoughness:{baseColorFactor:[.97,.97,.98,1],metallicFactor:1,roughnessFactor:.04}},
  galv:{pbrMetallicRoughness:{baseColorFactor:[.82,.83,.85,1],metallicFactor:1,roughnessFactor:.32}},
  sm:{pbrMetallicRoughness:{baseColorFactor:[.03,.03,.03,1],metallicFactor:.7,roughnessFactor:.45}},
- mermer:{tex:mermerTex,t:30,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.2}},
+ mermer:{tex:mermerTex,t:62,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.2}},
  ahsap:{pbrMetallicRoughness:{baseColorFactor:[.55,.36,.2,1],metallicFactor:0,roughnessFactor:.7}},
  serit:{tex:seritTex,t:20,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.6}},
  kadife:{pbrMetallicRoughness:{baseColorFactor:[.45,.12,.07,1],metallicFactor:0,roughnessFactor:.85}},
