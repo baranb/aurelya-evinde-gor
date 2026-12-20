@@ -29,7 +29,7 @@ body.gom header,body.gom .note,body.gom select{display:none}body.gom main{paddin
 // Renkler [taş, derz]
 const R={hardal:[[196,148,38],[215,200,170]],tera:[[204,158,112],[220,210,195]],beyaz:[[238,235,227],[206,201,191]],kirmizi:[[158,34,32],[205,190,185]],yesil:[[38,102,62],[200,205,195]],
  siyah:[[22,22,24],[72,72,74]],pembe:[[214,184,204],[226,218,222]],turuncu:[[226,112,40],[226,210,196]],mint:[[150,206,182],[222,230,224]],petrol:[[22,108,114],[200,210,208]],
- cikolata:[[86,50,34],[170,150,135]],strata:[[205,122,62],[232,222,210]]};
+ cikolata:[[86,50,34],[170,150,135]],bordo:[[110,30,40],[205,195,190]],strata:[[205,122,62],[232,222,210]]};
 // Şekil yardımcıları (cm). Her parça: [x,y,z,g,y,d,malzeme]
 const kolon=(g,d,y,x=0,z=0)=>[[x,0,z,g,y,d,'m']];
 const camUst=(g,d,yUst,x=0,z=0)=>[[x,yUst-1,z,g,1,d,'c']];
@@ -67,6 +67,42 @@ ekle('umbra-trio','Umbra Trio Siyah Mozaik Sehpa','78 × 26 × 45 cm · cam üst
 ekle('velora-trio','Velora Trio Yeşil Mozaik Sehpa','78 × 26 × 45 cm · cam üst',[...kolon(26,26,44,-27),...kolon(26,26,44,0),...kolon(26,26,44,27),...camUst(100,45,45)],'yesil');
 ekle('velora-duo','Velora Duo Yeşil Mozaik Orta Sehpa','2 kolon 26 × 26 × 45 cm · cam üst',[...kolon(26,26,44,-25),...kolon(26,26,44,25),...camUst(100,50,45)],'yesil');
 
+// ---- Metal, cam tuğla, ahşap, kumaş, seramik ürünler ----
+const Y=' (yaklaşık)';
+ekle('avera','Avera Ayna Paslanmaz Yan Sehpa','31,5 × 31,5 × 31,5 cm',[[0,0,0,31.5,31.5,31.5,'ayna']],'beyaz');
+ekle('avera-monolith','Avera Monolith Ayna Paslanmaz Yan Sehpa','30 × 30 × 60 cm',[[0,0,0,30,60,30,'ayna']],'beyaz');
+ekle('specula','Specula Ayna Paslanmaz Orta Sehpa','100 × 100 × 30 cm',[[0,0,0,100,30,100,'ayna']],'beyaz');
+ekle('tita','Tita Galvaniz Yan Sehpa','40 × 40 × 40 cm',[[0,0,0,40,40,40,'galv']],'beyaz');
+ekle('tita-monolith','Tita Monolith Galvaniz Yan Sehpa','30 × 30 × 60 cm',[[0,0,0,30,60,30,'galv']],'beyaz');
+ekle('ferra','Ferra Siyah Metal Yan Sehpa','30 × 30 × 70 cm',[[0,69,0,30,1,30,'sm'],[0,0,0,30,1,30,'sm'],[-14.5,1,0,1,68,30,'sm']],'siyah');
+{const a=Math.atan2(13.5,37)*180/Math.PI,L=Math.hypot(13.5,37);
+ ekle('wexa-black','Wexa Black Siyah Metal Yan Sehpa – W Form','54 × 40 × 37 cm',[-20.25,-6.75,6.75,20.25].map((x,i)=>[x,18.5-L/2,0,1,L,40,'sm',i%2?-a:a]),'siyah')}
+ekle('litha','Litha Mermer ve Paslanmaz Yan Sehpa','30 × 30 × 60 cm',[[-14,0,0,2,60,30,'mermer'],[1,59,0,28,1,30,'galv']],'beyaz');
+const vet=(L)=>[[0,38,0,L,8,38,'gb'],...[-1,1].flatMap(sx=>[-1,1].map(sz=>[sx*(L/2-4),0,sz*9.5,8,38,19,'gb']))];
+ekle('vetria','Vetria Cam Tuğla Orta Sehpa','57 × 38 × 46 cm',vet(57),'beyaz');
+ekle('vetria-mini','Vetria Mini Cam Tuğla Yan Sehpa','38 × 38 × 46 cm',vet(38),'beyaz');
+ekle('stela','Stela Cam Tuğla Yan Sehpa','27 × 27 × 59 cm',[[0,0,0,27,56,27,'gb'],[0,56,0,28,3,28,'ahsap']],'beyaz');
+ekle('pela','Pela Ahşap Tablalı Cam Tuğla Yan Sehpa','27 × 27 × 40 cm',[[0,0,0,27,37,27,'gb'],[0,37,0,29,3,29,'ahsap']],'beyaz');
+ekle('gemina','Gemina Cam Tuğla Kaide / Stand','57 × 38 × 82 cm',[[0,74,0,57,8,38,'gb'],[-14,0,0,19,74,19,'gb'],[14,0,0,19,74,19,'gb']],'beyaz');
+ekle('lucenta-cam-tugla-orta-sehpa','Lucenta Cam Tuğla Orta Sehpa','95 × 57 × 46 cm',[[0,38,0,95,8,57,'gb'],[0,0,0,57,38,38,'gb']],'beyaz');
+ekle('grana-kahve-bari','Grana Paslanmaz ve Cam Tuğla Kahve Barı','95 × 57 × 83 cm',[[0,0,0,95,79,57,'gb'],[0,79,0,95,2,57,'galv'],[0,81,-27.5,95,8,2,'galv']],'beyaz');
+ekle('caissa','Caissa Ahşap Yan Sehpa','38 × 38 × 50 cm',[[0,0,0,38,50,38,'serit']],'beyaz');
+ekle('altiora','Altiora Cam Üst Paslanmaz Dresuar','100 × 35 × 90 cm'+Y,[[0,89,0,100,1,35,'c'],[-38,0,0,20,89,30,'ayna'],[38,0,0,20,89,30,'ayna']],'beyaz');
+const puf=(G,renk)=>[[0,39,0,G,6,38,'kumas'],[-(G/2-3),0,0,6,39,38,'kumas'],[G/2-3,0,0,6,39,38,'kumas'],[0,12,0,G-12,1,36,'ayna'],[0,0,-17.5,G-12,39,1,'ayna']];
+ekle('aluna','Aluna Puf','38 × 38 × 45 cm',puf(38),'beyaz',{kumas:[236,233,226]});
+ekle('hylora','Hylora Puf','38 × 38 × 45 cm',puf(38),'beyaz',{kumas:[200,152,40]});
+ekle('svelta','Svelta Siyah Puf','38 × 38 × 45 cm',puf(38),'beyaz',{kumas:[28,28,30]});
+ekle('aluna-portia','Aluna Portia Buklet ve Aynalı Uzun Puf','100 × 38 × 45 cm',puf(100),'beyaz',{kumas:[236,233,226]});
+const isikli=(G,H,D)=>[[0,H-2,0,G,2,D,'ahsap'],[0,0,0,G,2,D,'ahsap'],[-(G/2-1),2,0,2,H-4,D,'ahsap'],[G/2-1,2,0,2,H-4,D,'ahsap'],[0,2,0,G-4,H-4,8,'gb'],[0,4,-D/2+3,G-8,H-8,1,'isik']];
+ekle('nitena','Nitena Aydınlatmalı Cam Tuğla Yan Sehpa','40 × 15 × 40 cm',isikli(40,40,15),'beyaz');
+ekle('siena','Siena Cam ve Ahşap Sehpa','60 × 25 × 60 cm',isikli(60,60,25),'beyaz');
+ekle('celsia','Celsia Aydınlatmalı Cam Tuğla Sehpa','27 × 27 × 70 cm'+Y,[[0,68,0,27,2,27,'ahsap'],[0,0,0,27,2,27,'ahsap'],...[-1,1].flatMap(a=>[-1,1].map(b=>[a*12,2,b*12,3,66,3,'ahsap'])),[0,2,0,22,66,22,'gb'],[0,8,0,8,54,8,'isik']],'beyaz');
+ekle('cotta','Cotta Bordo Seramik Orta Sehpa','120 × 90 × 37,5 cm',[[0,0,0,120,37.5,90,'m']],'bordo',{tile:20,tileH:10});
+ekle('pura-dresuar','Pura Beyaz Seramik Karo Dresuar','100 × 50 × 75 cm'+Y,[[0,67,0,100,8,50,'m'],[0,0,0,40,67,40,'m']],'beyaz',{tile:10});
+ekle('pura-dresuar-1','Pura Siyah Seramik Karo Dresuar','100 × 50 × 75 cm'+Y,[[0,67,0,100,8,50,'m'],[0,0,0,40,67,40,'m']],'siyah',{tile:10});
+ekle('ciela','Ciela Aynalı Peluş Orta Sehpa','100 × 100 × 35 cm'+Y,[[0,0,0,72,33,72,'ayna'],[0,0,-42.5,100,35,15,'kumas'],[0,0,42.5,100,35,15,'kumas'],[-42.5,0,0,15,35,70,'kumas'],[42.5,0,0,15,35,70,'kumas']],'beyaz',{kumas:[245,244,240]});
+ekle('rovena','Rovena Kadife Berjer','80 × 85 × 75 cm'+Y,[[0,6,5,80,36,75,'kadife'],[0,6,-32,80,69,21,'kadife'],[0,0,0,70,6,70,'sm']],'beyaz');
+
 function tex(o){const n=128,g=6,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');const[b,gr]=R[o.renk];
  const per=o.desen==='satranc'?2:o.desen==='renkli'?4:1,ts=n/per;x.fillStyle=`rgb(${gr})`;x.fillRect(0,0,n,n);
  const pal=[[214,64,52],[240,180,40],[40,120,190],[60,160,90],[236,233,224],[230,120,40],[30,30,34],[200,90,160]];let s=7;
@@ -78,28 +114,46 @@ function tex(o){const n=128,g=6,c=document.createElement('canvas');c.width=c.hei
   id.data[k]=(nx/l*.5+.5)*255;id.data[k+1]=(ny/l*.5+.5)*255;id.data[k+2]=(1/l*.5+.5)*255;id.data[k+3]=255}
  z.putImageData(id,0,0);return[c,r,m]}
 const png=c=>new Promise(o=>c.toBlob(b=>b.arrayBuffer().then(o),'image/png'));
-function geo(list,tile){const P=[],N=[],T=[],I=[];
- for(const[bx,by,bz,W,H,D]of list){const x0=(bx-W/2)/100,x1=(bx+W/2)/100,y0=by/100,y1=(by+H)/100,z0=(bz-D/2)/100,z1=(bz+D/2)/100;
+function geo(list,tw,th){const P=[],N=[],T=[],I=[];th=th||tw;
+ for(const[bx,by,bz,W,H,D,,rot]of list){const cx=bx/100,cy=(by+H/2)/100,w=W/200,h=H/200,z0=(bz-D/2)/100,z1=(bz+D/2)/100,x0=-w,x1=w,y0=-h,y1=h;
+  const ra=(rot||0)*Math.PI/180,co=Math.cos(ra),si=Math.sin(ra),tr=v=>[cx+v[0]*co-v[1]*si,cy+v[0]*si+v[1]*co,v[2]],tn=n=>[n[0]*co-n[1]*si,n[0]*si+n[1]*co,n[2]];
   const F=[[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1],W,H],[[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[0,0,-1],W,H],
    [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0],D,H],[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0],D,H],
    [[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0],W,D],[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-1,0],W,D]];
-  for(const[a,b,c,d,n,w,h]of F){const s=P.length/3;P.push(...a,...b,...c,...d);for(let q=0;q<4;q++)N.push(...n);const uw=w/tile,uh=h/tile;T.push(0,uh,uw,uh,uw,0,0,0);I.push(s,s+1,s+2,s,s+2,s+3)}}
+  for(const[a,b,c,d,n,fw,fh]of F){const s=P.length/3;for(const v of[a,b,c,d])P.push(...tr(v));const nn=tn(n);for(let q=0;q<4;q++)N.push(...nn);const uw=fw/tw,uh=fh/th;T.push(0,uh,uw,uh,uw,0,0,0);I.push(s,s+1,s+2,s,s+2,s+3)}}
  return{P,N,T,I}}
-async function glb(o){const tile=(o.tile||2.5)*(o.desen==='satranc'?2:o.desen==='renkli'?4:1);
- const gm=geo(o.parca.filter(p=>p[6]==='m'),tile),gc=geo(o.parca.filter(p=>p[6]==='c'),100);
- const imgs=await Promise.all(tex(o).map(png));const parts=[],acc=[],views=[],chunks=[];let off=0;
+function tuglaTex(){const n=128,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='rgb(214,228,230)';x.fillRect(0,0,n,n);
+ x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=7;x.strokeRect(3,3,n-6,n-6);x.strokeStyle='rgba(150,175,180,.5)';x.lineWidth=2;
+ for(let i=0;i<6;i++){x.beginPath();x.moveTo(12,20+i*17);x.bezierCurveTo(45,8+i*17,80,34+i*17,116,18+i*17);x.stroke()}return c}
+function seritTex(){const n=128,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
+ for(let i=0;i<4;i++){x.fillStyle=i%2?'rgb(78,50,30)':'rgb(200,164,112)';x.fillRect(i*32,0,32,n)}x.globalAlpha=.12;x.strokeStyle='#000';for(let i=0;i<40;i++){x.beginPath();const px=(i*37)%n;x.moveTo(px,0);x.lineTo(px+3,n);x.stroke()}return c}
+const MAT={c:{pbrMetallicRoughness:{baseColorFactor:[.85,.95,.93,.28],metallicFactor:0,roughnessFactor:.05},alphaMode:'BLEND',doubleSided:true},
+ gb:{tex:tuglaTex,t:19,pbrMetallicRoughness:{baseColorFactor:[1,1,1,.6],metallicFactor:0,roughnessFactor:.12},alphaMode:'BLEND',doubleSided:true},
+ ayna:{pbrMetallicRoughness:{baseColorFactor:[.97,.97,.98,1],metallicFactor:1,roughnessFactor:.04}},
+ galv:{pbrMetallicRoughness:{baseColorFactor:[.82,.83,.85,1],metallicFactor:1,roughnessFactor:.32}},
+ sm:{pbrMetallicRoughness:{baseColorFactor:[.03,.03,.03,1],metallicFactor:.7,roughnessFactor:.45}},
+ mermer:{pbrMetallicRoughness:{baseColorFactor:[.12,.13,.14,1],metallicFactor:0,roughnessFactor:.25}},
+ ahsap:{pbrMetallicRoughness:{baseColorFactor:[.55,.36,.2,1],metallicFactor:0,roughnessFactor:.7}},
+ serit:{tex:seritTex,t:20,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.6}},
+ kadife:{pbrMetallicRoughness:{baseColorFactor:[.45,.12,.07,1],metallicFactor:0,roughnessFactor:.85}},
+ isik:{pbrMetallicRoughness:{baseColorFactor:[1,.85,.6,1],metallicFactor:0,roughnessFactor:1},emissiveFactor:[1,.72,.4]}};
+const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
+async function glb(o){const k=(o.desen==='satranc'?2:o.desen==='renkli'?4:1),tile=(o.tile||2.5)*k,tileH=(o.tileH||o.tile||2.5)*k;
+ const keys=[...new Set(o.parca.map(p=>p[6]))];const acc=[],views=[],chunks=[];let off=0;
  const add=(buf)=>{views.push({buffer:0,byteOffset:off,byteLength:buf.byteLength});chunks.push(buf);const pad=(4-buf.byteLength%4)%4;if(pad)chunks.push(new ArrayBuffer(pad));off+=buf.byteLength+pad;return views.length-1};
- const prims=[];
- for(const[g,mat]of[[gm,0],[gc,1]]){if(!g.I.length)continue;let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<g.P.length;i+=3)for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],g.P[i+k]);mx[k]=Math.max(mx[k],g.P[i+k])}
+ const prims=[],mats=[],images=[],textures=[];const addTex=async c=>{images.push({bufferView:add(await png(c)),mimeType:'image/png'});textures.push({source:images.length-1,sampler:0});return textures.length-1};
+ for(const key of keys){const parts=o.parca.filter(p=>p[6]===key);let g,mat;
+  if(key==='m'){g=geo(parts,tile,tileH);const t=tex(o);const a=await addTex(t[0]),b=await addTex(t[1]),c=await addTex(t[2]);
+   mat={name:'mozaik',pbrMetallicRoughness:{baseColorTexture:{index:a},metallicRoughnessTexture:{index:c},metallicFactor:0,roughnessFactor:1},normalTexture:{index:b}}}
+  else if(key==='kumas'){g=geo(parts,100);const r=o.kumas||[236,233,226];mat={name:'kumas',pbrMetallicRoughness:{baseColorFactor:[...r.map(lin),1],metallicFactor:0,roughnessFactor:1}}}
+  else{const M=MAT[key];g=geo(parts,M.t||100);mat=JSON.parse(JSON.stringify(Object.assign({},M,{tex:undefined,t:undefined})));mat.name=key;if(M.tex)mat.pbrMetallicRoughness.baseColorTexture={index:await addTex(M.tex())}}
+  mats.push(mat);let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<g.P.length;i+=3)for(let q=0;q<3;q++){mn[q]=Math.min(mn[q],g.P[i+q]);mx[q]=Math.max(mx[q],g.P[i+q])}
   const a0=acc.length;acc.push({bufferView:add(new Uint16Array(g.I).buffer),componentType:5123,count:g.I.length,type:'SCALAR'},{bufferView:add(new Float32Array(g.P).buffer),componentType:5126,count:g.P.length/3,type:'VEC3',min:mn,max:mx},
    {bufferView:add(new Float32Array(g.N).buffer),componentType:5126,count:g.N.length/3,type:'VEC3'},{bufferView:add(new Float32Array(g.T).buffer),componentType:5126,count:g.T.length/2,type:'VEC2'});
-  prims.push({attributes:{POSITION:a0+1,NORMAL:a0+2,TEXCOORD_0:a0+3},indices:a0,material:mat})}
- const iv=imgs.map(add);
- const j={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,name:o.ad}],meshes:[{primitives:prims}],
-  materials:[{name:'mozaik',pbrMetallicRoughness:{baseColorTexture:{index:0},metallicRoughnessTexture:{index:2},metallicFactor:0,roughnessFactor:1},normalTexture:{index:1}},
-   {name:'cam',pbrMetallicRoughness:{baseColorFactor:[.85,.95,.93,.28],metallicFactor:0,roughnessFactor:.05},alphaMode:'BLEND',doubleSided:true}],
-  samplers:[{magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497}],textures:iv.map(v=>({source:iv.indexOf(v),sampler:0})),images:iv.map(v=>({bufferView:v,mimeType:'image/png'})),
-  accessors:acc,bufferViews:views,buffers:[{byteLength:off}]};
+  prims.push({attributes:{POSITION:a0+1,NORMAL:a0+2,TEXCOORD_0:a0+3},indices:a0,material:mats.length-1})}
+ const j={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,name:o.ad}],meshes:[{primitives:prims}],materials:mats,
+  samplers:[{magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497}],accessors:acc,bufferViews:views,buffers:[{byteLength:off}]};
+ if(images.length){j.images=images;j.textures=textures}
  let js=new TextEncoder().encode(JSON.stringify(j));const jp=(4-js.length%4)%4;js=new Uint8Array([...js,...Array(jp).fill(32)]);
  const bin=new Uint8Array(off);let p=0;for(const c of chunks){bin.set(new Uint8Array(c),p);p+=c.byteLength}
  const total=28+js.length+bin.length,out=new Uint8Array(total),dv=new DataView(out.buffer);
