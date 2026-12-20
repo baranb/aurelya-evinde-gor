@@ -121,6 +121,11 @@ ekle('tita-monolith','Tita Monolith Galvaniz Yan Sehpa','30 \u00d7 30 \u00d7 60 
 ekle('ferra','Ferra Siyah Metal Yan Sehpa','30 \u00d7 30 \u00d7 70 cm',[[0,69,0,30,1,30,'sm'],[0,0,0,30,1,30,'sm'],[-14.5,1,0,1,68,30,'sm']],'siyah');
 {const a=Math.atan2(13.5,37)*180/Math.PI,L=Math.hypot(13.5,37);ekle('wexa-black','Wexa Black Siyah Metal Yan Sehpa \u2013 W Form','54 \u00d7 40 \u00d7 37 cm',[-20.25,-6.75,6.75,20.25].map((x,i)=>[x,18.5-L/2,0,1,L,40,'sm',i%2?-a:a]),'siyah')}
 ekle('litha','Litha Mermer ve Paslanmaz Yan Sehpa','30 \u00d7 30 \u00d7 60 cm',[[0,59,0,30,1,30,'galv'],[14.25,0,6,1.5,59,18,'galv'],[6,0,14.25,18,59,1.5,'mermer']],'beyaz');
+ekle('altiora','Altiora Cam \u00dcst Paslanmaz Dresuar','110 \u00d7 40 \u00d7 91 cm',[[0,90,0,110,.8,40,'c'],[-40,0,0,30,90,30,'ayna'],[40,0,0,30,90,30,'ayna']],'beyaz');
+ekle('pura-dresuar','Pura Beyaz Seramik Karo Dresuar','100 \u00d7 50 \u00d7 100 cm',[[0,92,0,100,8,50,'m'],[0,0,0,40,92,40,'m']],'beyaz',{tile:10});
+ekle('pura-dresuar-1','Pura Siyah Seramik Karo Dresuar','100 \u00d7 50 \u00d7 100 cm',[[0,92,0,100,8,50,'m'],[0,0,0,40,92,40,'m']],'siyah',{tile:10});
+ekle('caissa','Caissa Ah\u015fap Yan Sehpa','38 \u00d7 38 \u00d7 50 cm',[[0,0,0,38,50,38,'serit']],'beyaz');
+ekle('cotta','Cotta Bordo Seramik Orta Sehpa','120 \u00d7 90 \u00d7 37,5 cm',[[0,0,0,120,37.5,90,'m']],'bordo',{tile:20,tileH:10});
 const slug=()=>decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,''));
 let mvYuk=null;const mvYukle=()=>mvYuk||(mvYuk=new Promise((ok,no)=>{if(customElements.get('model-viewer'))return ok();const sc=document.createElement('script');sc.type='module';sc.src='https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js';sc.onload=()=>customElements.whenDefined('model-viewer').then(ok);sc.onerror=no;document.head.appendChild(sc)}));
 const css=`.aur3d-btn{width:100%;margin-top:10px;padding:14px 16px;border:1px solid #1d1b18;background:#fff;color:#1d1b18;font:600 14px/1 inherit;letter-spacing:.06em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
