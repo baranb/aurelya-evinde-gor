@@ -113,6 +113,11 @@ async function glb(o){const k=(o.desen==='renkli'?8:4),tile=(o.tile||2.5)*k,tile
  return URL.createObjectURL(new Blob([out],{type:'model/gltf-binary'}))}
 
 for(const k of['umbra-sessa','luma-vessa','velora-sedra','elista-assis'])delete P[k];
+ekle('avera','Avera Ayna Paslanmaz Yan Sehpa','31,5 \u00d7 31,5 \u00d7 31,5 cm',[[0,0,0,31.5,31.5,31.5,'ayna']],'beyaz');
+ekle('avera-monolith','Avera Monolith Ayna Paslanmaz Yan Sehpa','30 \u00d7 30 \u00d7 60 cm',[[0,0,0,30,60,30,'ayna']],'beyaz');
+ekle('specula','Specula Ayna Paslanmaz Orta Sehpa','100 \u00d7 100 \u00d7 30 cm',[[0,0,0,100,30,100,'ayna']],'beyaz');
+ekle('tita','Tita Galvaniz Yan Sehpa','40 \u00d7 40 \u00d7 40 cm',[[0,0,0,40,40,40,'galv']],'beyaz');
+ekle('tita-monolith','Tita Monolith Galvaniz Yan Sehpa','30 \u00d7 30 \u00d7 60 cm',[[0,0,0,30,60,30,'galv']],'beyaz');
 const slug=()=>decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,''));
 let mvYuk=null;const mvYukle=()=>mvYuk||(mvYuk=new Promise((ok,no)=>{if(customElements.get('model-viewer'))return ok();const sc=document.createElement('script');sc.type='module';sc.src='https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js';sc.onload=()=>customElements.whenDefined('model-viewer').then(ok);sc.onerror=no;document.head.appendChild(sc)}));
 const css=`.aur3d-btn{width:100%;margin-top:10px;padding:14px 16px;border:1px solid #1d1b18;background:#fff;color:#1d1b18;font:600 14px/1 inherit;letter-spacing:.06em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
