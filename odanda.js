@@ -75,9 +75,14 @@ function tuglaTex(){const n=128,c=document.createElement('canvas');c.width=c.hei
  for(let i=0;i<6;i++){x.beginPath();x.moveTo(12,20+i*17);x.bezierCurveTo(45,8+i*17,80,34+i*17,116,18+i*17);x.stroke()}return c}
 function seritTex(){const n=128,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
  for(let i=0;i<4;i++){x.fillStyle=i%2?'rgb(78,50,30)':'rgb(200,164,112)';x.fillRect(i*32,0,32,n)}x.globalAlpha=.12;x.strokeStyle='#000';for(let i=0;i<40;i++){x.beginPath();const px=(i*37)%n;x.moveTo(px,0);x.lineTo(px+3,n);x.stroke()}return c}
-function mermerTex(){const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='rgb(26,28,32)';x.fillRect(0,0,n,n);let s=11;const R=()=>(s=(s*9301+49297)%233280)/233280;
- for(let i=0;i<2600;i++){const v=60+R()*120;x.fillStyle=`rgba(${v},${v+4},${v+10},${.25+R()*.5})`;x.fillRect(R()*n,R()*n,1+R()*3,1+R()*3)}
- x.strokeStyle='rgba(170,175,185,.35)';x.lineWidth=1;for(let i=0;i<5;i++){x.beginPath();let px=R()*n,py=0;x.moveTo(px,py);while(py<n){px+=(R()-.5)*24;py+=8+R()*14;x.lineTo(px,py)}x.stroke()}return c}
+function mermerTex(){const n=512,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');let s=11;const R=()=>(s=(s*9301+49297)%233280)/233280;
+ x.fillStyle='rgb(38,40,44)';x.fillRect(0,0,n,n);
+ for(let i=0;i<60;i++){const px=R()*n,py=R()*n,r=30+R()*110,v=R()<.5?70+R()*40:15,g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,`rgba(${v},${v+2},${v+6},${.18+R()*.2})`);g.addColorStop(1,`rgba(${v},${v+2},${v+6},0)`);x.fillStyle=g;x.fillRect(0,0,n,n)}
+ x.filter='blur(1px)';x.lineCap='round';
+ const vein=(px,py,a,w,len)=>{x.strokeStyle=`rgba(210,213,219,${a})`;x.lineWidth=w;x.beginPath();x.moveTo(px,py);let ang=1.1+R()*.9;for(let k=0;k<len;k++){ang+=(R()-.5)*.7;const nx=px+Math.cos(ang)*9,ny=py+Math.sin(ang)*9;x.lineTo(nx,ny);px=nx;py=ny;if(R()<.06&&w>.6)vein(px,py,a*.7,w*.6,len*.4|0)}x.stroke()};
+ for(let i=0;i<7;i++)vein(R()*n,R()*n*.3,.45+R()*.4,.9+R()*1.6,40+R()*40|0);
+ for(let i=0;i<14;i++)vein(R()*n,R()*n,.2+R()*.2,.6,12+R()*20|0);
+ x.filter='none';return c}
 const MAT={c:{pbrMetallicRoughness:{baseColorFactor:[.85,.95,.93,.28],metallicFactor:0,roughnessFactor:.05},alphaMode:'BLEND',doubleSided:true},
  gb:{tex:tuglaTex,t:19,pbrMetallicRoughness:{baseColorFactor:[1,1,1,.6],metallicFactor:0,roughnessFactor:.12},alphaMode:'BLEND',doubleSided:true},
  ayna:{pbrMetallicRoughness:{baseColorFactor:[.97,.97,.98,1],metallicFactor:1,roughnessFactor:.04}},
