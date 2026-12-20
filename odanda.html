@@ -11,8 +11,9 @@ h1{font:500 22px Georgia,serif;margin:4px 4px 2px}.dim{color:var(--mute);font-si
 model-viewer{width:100%;height:62vh;min-height:360px;background:radial-gradient(#fff,#ece7de);border-radius:18px}
 .ar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:#fff;border:0;border-radius:999px;padding:14px 22px;font-size:16px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .note{font-size:13px;color:var(--mute);margin:12px 4px;line-height:1.5}
-.list{display:flex;gap:8px;flex-wrap:wrap;margin:10px 4px}.list a{padding:8px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);background:#fff;font-size:14px}.list a.on{background:var(--ink);color:#fff}
+select{width:100%;margin:10px 0 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:15px;color:var(--ink)}
 .no-ar{display:none;font-size:13px;color:var(--mute);text-align:center;margin-top:8px}
+body.gom header,body.gom .note,body.gom select{display:none}body.gom main{padding:0}body.gom model-viewer{height:100vh;border-radius:0}
 </style></head><body>
 <header><span class="logo">AURELYA</span><a href="https://aurelyahome.com" style="color:var(--mute);font-size:14px;text-decoration:none">aurelyahome.com</a></header>
 <main>
@@ -22,53 +23,93 @@ model-viewer{width:100%;height:62vh;min-height:360px;background:radial-gradient(
 </model-viewer>
 <p class="no-ar" id="noar">Odanda görmek için bu sayfayı telefondan aç.</p>
 <p class="note">"Odanda gör"e bas, telefonunu yere doğru tut ve biraz gezdir; ürün gerçek ölçüsüyle zemine yerleşir. Parmağınla sürükleyip istediğin yere taşıyabilir, iki parmakla döndürebilirsin.</p>
-<div class="list" id="list"></div>
+<select id="sec" aria-label="Ürün seç"></select>
 </main>
 <script>
-// Ürünler: ölçüler cm (G=genişlik, D=derinlik, Y=yükseklik); parcalar: [x,y,z,g,y,d] cm, merkez-alt referanslı
-const U={
- noctra:{ad:'Noctra Siyah Mozaik Orta Sehpa',g:90,d:70,y:35,renk:[22,22,24],derz:[70,70,72]},
- elista:{ad:'Elista Beyaz Mozaik Yan Sehpa',g:26,d:26,y:45,renk:[236,233,224],derz:[205,200,190]}
-};
-const TILE=2.5;
-function tex(base,grout){const n=128,g=6,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
- x.fillStyle=`rgb(${grout})`;x.fillRect(0,0,n,n);const gr=x.createLinearGradient(0,0,0,n);
- gr.addColorStop(0,`rgb(${base.map(v=>Math.min(255,v+14))})`);gr.addColorStop(1,`rgb(${base})`);x.fillStyle=gr;x.fillRect(g/2,g/2,n-g,n-g);
- const m=document.createElement('canvas');m.width=m.height=n;const y=m.getContext('2d');y.fillStyle='rgb(0,230,0)';y.fillRect(0,0,n,n);y.fillStyle='rgb(0,60,0)';y.fillRect(g/2,g/2,n-g,n-g);
+// Renkler [taş, derz]
+const R={hardal:[[196,148,38],[215,200,170]],tera:[[204,158,112],[220,210,195]],beyaz:[[238,235,227],[206,201,191]],kirmizi:[[158,34,32],[205,190,185]],yesil:[[38,102,62],[200,205,195]],
+ siyah:[[22,22,24],[72,72,74]],pembe:[[214,184,204],[226,218,222]],turuncu:[[226,112,40],[226,210,196]],mint:[[150,206,182],[222,230,224]],petrol:[[22,108,114],[200,210,208]],
+ cikolata:[[86,50,34],[170,150,135]],strata:[[205,122,62],[232,222,210]]};
+// Şekil yardımcıları (cm). Her parça: [x,y,z,g,y,d,malzeme]
+const kolon=(g,d,y,x=0,z=0)=>[[x,0,z,g,y,d,'m']];
+const camUst=(g,d,yUst,x=0,z=0)=>[[x,yUst-1,z,g,1,d,'c']];
+const kopru=(g,d,y,t=4)=>[[0,y-t,0,g,t,d,'m'],[-(g-t)/2,0,0,t,y-t,d,'m'],[(g-t)/2,0,0,t,y-t,d,'m']]; // U bank / konsol
+const konsol=(g,d,y,b=10)=>[[0,y-b,0,g,b,d,'m'],[-(g-b)/2,0,0,b,y-b,d,'m'],[(g-b)/2,0,0,b,y-b,d,'m']];
+const komodin=(g,d,y,t=3)=>[[0,y-t,0,g,t,d,'m'],[0,0,0,g,t,d,'m'],[-(g-t)/2,t,0,t,y-2*t,d,'m'],[(g-t)/2,t,0,t,y-2*t,d,'m'],[0,t,-(d-t)/2,g-2*t,y-2*t,t,'m']];
+const P={};
+const ekle=(k,ad,olcu,parca,renk,opt={})=>P[k]=Object.assign({ad,olcu,parca,renk},opt);
+const kol=[['luma','Luma Hardal Mozaik Yan Sehpa','hardal'],['tera','Tera Mozaik Yan Sehpa','tera'],['elista','Elista Beyaz Mozaik Yan Sehpa','beyaz'],['aurora','Aurora Kırmızı Mozaik Yan Sehpa','kirmizi'],
+ ['velora','Velora Yeşil Mozaik Yan Sehpa','yesil'],['umbra','Umbra Siyah Mozaik Yan Sehpa','siyah'],['rosera','Rosera Pembe Mozaik Yan Sehpa','pembe'],
+ ['umbra-sessa','Umbra Sessa Siyah Mozaik Puf','siyah'],['luma-vessa','Luma Vessa Puf','hardal'],['velora-sedra','Velora Sedra Puf','yesil'],['elista-assis','Elista Assis Puf','beyaz']];
+for(const[k,a,r]of kol)ekle(k,a,'26 × 26 × 45 cm',kolon(26,26,45),r);
+for(const[k,a,r]of[['tera-glass','Tera Glass Camlı Yan Sehpa','tera'],['elista-glass','Elista Glass Camlı Yan Sehpa','beyaz'],['aurora-glass','Aurora Glass Camlı Yan Sehpa','kirmizi'],['umbra-glass','Umbra Glass Camlı Yan Sehpa','siyah'],['velora-glass','Velora Glass Camlı Yan Sehpa','yesil']])
+ ekle(k,a,'26 × 26 × 45 cm · cam 40 × 40 cm',[...kolon(26,26,44),...camUst(40,40,45)],r);
+for(const[k,a,r]of[['velora-cube','Velora Cube Yeşil Mozaik Küp','yesil'],['solena-cube','Solena Cube Turuncu Mozaik Küp','turuncu'],['aurora-cube','Aurora Cube Kırmızı Mozaik Küp','kirmizi'],['elista-cube','Elista Cube Beyaz Mozaik Küp','beyaz']])
+ ekle(k,a,'40 × 40 × 40 cm',kolon(40,40,40),r);
+for(const[k,a,r]of[['velora-cube-mini','Velora Cube Mini','yesil'],['aurora-cube-mini','Aurora Cube Mini','kirmizi'],['elista-cube-mini','Elista Cube Mini','beyaz']])
+ ekle(k,a,'31,5 × 31,5 × 31,5 cm',kolon(31.5,31.5,31.5),r);
+for(const[k,a,r]of[['strata','Strata Turuncu Mozaik Sehpa','strata'],['strata-1','Strata Beyaz Mozaik Sehpa','beyaz'],['strata-2','Strata Siyah Mozaik Sehpa','siyah']])
+ ekle(k,a,'31,5 × 31,5 × 31,5 cm',kolon(31.5,31.5,31.5),r,{tile:5});
+ekle('initium','Initium Satranç Desenli Mozaik Sehpa','30 × 30 × 45 cm',kolon(30,30,45),'beyaz',{tile:5,desen:'satranc'});
+ekle('initium-mini','Initium Mini Satranç Desenli Küp','30 × 30 × 30 cm',kolon(30,30,30),'beyaz',{tile:5,desen:'satranc'});
+ekle('noctra','Noctra Siyah Mozaik Orta Sehpa','90 × 70 × 35 cm',kolon(90,70,35),'siyah');
+ekle('aurexia','Aurexia Beyaz Mozaik Orta Sehpa','90 × 70 × 35 cm',kolon(90,70,35),'beyaz');
+ekle('rosera-bedside','Rosera Lila Mozaik Komodin','40 × 30 × 44 cm',komodin(40,30,44),'pembe');
+for(const[k,a,r]of[['elara-dresuar','Elara Beyaz Mozaik Dresuar','beyaz'],['nova-dresuar','Nova Siyah Mozaik Dresuar','siyah'],['greva-dresuar','Greva Mint Yeşili Mozaik Dresuar','mint'],['truva-dresuar','Truva Kahverengi Mozaik Dresuar','cikolata'],['sovena-dresuar','Sovena Altın Sarısı Mozaik Dresuar','hardal'],['supernova-dresuar','Supernova Renkli Mozaik Dresuar','beyaz']])
+ ekle(k,a,'48 × 20 × 81 cm',konsol(48,20,81),r,k==='supernova-dresuar'?{desen:'renkli'}:{});
+ekle('aeria-orta-sehpa','Aeria Beyaz Mozaik Orta Sehpa','100 × 31 × 31 cm',kopru(100,31,31),'beyaz');
+for(const[k,a,r]of[['vireya-orta-sehpa','Vireya Yeşil Mozaik Orta Sehpa','yesil'],['savira-orta-sehpa','Savira Hardal Mozaik Orta Sehpa','hardal'],['noira-orta-sehpa','Noira Siyah Mozaik Orta Sehpa','siyah'],['thalora-orta-sehpa','Thalora Petrol Yeşili Mozaik Orta Sehpa','petrol'],['mirela-orta-sehpa','Mirela Mint Yeşili Mozaik Orta Sehpa','mint']])
+ ekle(k,a,'79 × 37 × 37 cm',kopru(79,37,37),r);
+const aera=r=>[...kolon(15,15,30,-35,-35),...kolon(15,15,30,35,-35),...kolon(15,15,30,-35,35),...kolon(15,15,30,35,35),...camUst(100,100,31)];
+for(const[k,a,r]of[['aera-orta-sehpa','Aera Yeşil Mozaik Cam Orta Sehpa','yesil'],['aera-orta-sehpa-1','Aera Turuncu Mozaik Cam Orta Sehpa','turuncu'],['aera-orta-sehpa-2','Aera Kırmızı Mozaik Cam Orta Sehpa','kirmizi'],['aera-orta-sehpa-3','Aera Beyaz Mozaik Cam Orta Sehpa','beyaz']])
+ ekle(k,a,'100 × 100 × 31 cm',aera(r),r);
+ekle('umbra-trio','Umbra Trio Siyah Mozaik Sehpa','78 × 26 × 45 cm · cam üst',[...kolon(26,26,44,-27),...kolon(26,26,44,0),...kolon(26,26,44,27),...camUst(100,45,45)],'siyah');
+ekle('velora-trio','Velora Trio Yeşil Mozaik Sehpa','78 × 26 × 45 cm · cam üst',[...kolon(26,26,44,-27),...kolon(26,26,44,0),...kolon(26,26,44,27),...camUst(100,45,45)],'yesil');
+ekle('velora-duo','Velora Duo Yeşil Mozaik Orta Sehpa','2 kolon 26 × 26 × 45 cm · cam üst',[...kolon(26,26,44,-25),...kolon(26,26,44,25),...camUst(100,50,45)],'yesil');
+
+function tex(o){const n=128,g=6,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');const[b,gr]=R[o.renk];
+ const per=o.desen==='satranc'?2:o.desen==='renkli'?4:1,ts=n/per;x.fillStyle=`rgb(${gr})`;x.fillRect(0,0,n,n);
+ const pal=[[214,64,52],[240,180,40],[40,120,190],[60,160,90],[236,233,224],[230,120,40],[30,30,34],[200,90,160]];let s=7;
+ for(let j=0;j<per;j++)for(let i=0;i<per;i++){let col=b;if(o.desen==='satranc')col=(i+j)%2?[24,24,26]:[238,235,227];if(o.desen==='renkli'){s=(s*9301+49297)%233280;col=pal[s%pal.length]}
+  const G=x.createLinearGradient(0,j*ts,0,(j+1)*ts);G.addColorStop(0,`rgb(${col.map(v=>Math.min(255,v+14))})`);G.addColorStop(1,`rgb(${col})`);x.fillStyle=G;x.fillRect(i*ts+g/2,j*ts+g/2,ts-g,ts-g)}
+ const m=document.createElement('canvas');m.width=m.height=n;const y=m.getContext('2d');y.fillStyle='rgb(0,230,0)';y.fillRect(0,0,n,n);y.fillStyle='rgb(0,60,0)';for(let j=0;j<per;j++)for(let i=0;i<per;i++)y.fillRect(i*ts+g/2,j*ts+g/2,ts-g,ts-g);
  const r=document.createElement('canvas');r.width=r.height=n;const z=r.getContext('2d');const id=z.createImageData(n,n);
- for(let j=0;j<n;j++)for(let i=0;i<n;i++){const e=g/2+1.5;let nx=0,ny=0;if(i<e)nx=-.6;else if(i>n-1-e)nx=.6;if(j<e)ny=.6;else if(j>n-1-e)ny=-.6;const l=Math.hypot(nx,ny,1),k=(j*n+i)*4;
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const e=g/2+1.5,li=i%ts,lj=j%ts;let nx=0,ny=0;if(li<e)nx=-.6;else if(li>ts-1-e)nx=.6;if(lj<e)ny=.6;else if(lj>ts-1-e)ny=-.6;const l=Math.hypot(nx,ny,1),k=(j*n+i)*4;
   id.data[k]=(nx/l*.5+.5)*255;id.data[k+1]=(ny/l*.5+.5)*255;id.data[k+2]=(1/l*.5+.5)*255;id.data[k+3]=255}
  z.putImageData(id,0,0);return[c,r,m]}
 const png=c=>new Promise(o=>c.toBlob(b=>b.arrayBuffer().then(o),'image/png'));
-function boxes(u){return u.parcalar||[[0,0,0,u.g,u.y,u.d]]}
-async function glb(u){
- const P=[],N=[],T=[],I=[];
- for(const[bx,by,bz,W,H,D]of boxes(u)){const x0=(bx-W/2)/100,x1=(bx+W/2)/100,y0=by/100,y1=(by+H)/100,z0=(bz-D/2)/100,z1=(bz+D/2)/100;
+function geo(list,tile){const P=[],N=[],T=[],I=[];
+ for(const[bx,by,bz,W,H,D]of list){const x0=(bx-W/2)/100,x1=(bx+W/2)/100,y0=by/100,y1=(by+H)/100,z0=(bz-D/2)/100,z1=(bz+D/2)/100;
   const F=[[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1],W,H],[[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[0,0,-1],W,H],
-   [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0],D,H],[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0],D,H],[[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0],W,D]];
-  for(const[a,b,c,d,n,w,h]of F){const s=P.length/3;P.push(...a,...b,...c,...d);for(let q=0;q<4;q++)N.push(...n);const uw=w/TILE,uh=h/TILE;T.push(0,uh,uw,uh,uw,0,0,0);I.push(s,s+1,s+2,s,s+2,s+3)}}
- const imgs=await Promise.all(tex(u.renk,u.derz).map(png));
- const parts=[new Uint16Array(I).buffer,new Float32Array(P).buffer,new Float32Array(N).buffer,new Float32Array(T).buffer,...imgs];
- const views=[],chunks=[];let off=0;for(const p of parts){views.push({buffer:0,byteOffset:off,byteLength:p.byteLength});chunks.push(p);const pad=(4-p.byteLength%4)%4;if(pad)chunks.push(new ArrayBuffer(pad));off+=p.byteLength+pad}
- let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<P.length;i+=3)for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],P[i+k]);mx[k]=Math.max(mx[k],P[i+k])}
- const j={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,name:u.ad}],
-  meshes:[{primitives:[{attributes:{POSITION:1,NORMAL:2,TEXCOORD_0:3},indices:0,material:0}]}],
-  materials:[{name:'mozaik',pbrMetallicRoughness:{baseColorTexture:{index:0},metallicRoughnessTexture:{index:2},metallicFactor:0,roughnessFactor:1},normalTexture:{index:1}}],
-  samplers:[{magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497}],
-  textures:[{source:0,sampler:0},{source:1,sampler:0},{source:2,sampler:0}],
-  images:[{bufferView:4,mimeType:'image/png'},{bufferView:5,mimeType:'image/png'},{bufferView:6,mimeType:'image/png'}],
-  accessors:[{bufferView:0,componentType:5123,count:I.length,type:'SCALAR'},{bufferView:1,componentType:5126,count:P.length/3,type:'VEC3',min:mn,max:mx},
-   {bufferView:2,componentType:5126,count:N.length/3,type:'VEC3'},{bufferView:3,componentType:5126,count:T.length/2,type:'VEC2'}],
-  bufferViews:views,buffers:[{byteLength:off}]};
+   [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0],D,H],[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0],D,H],
+   [[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0],W,D],[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-1,0],W,D]];
+  for(const[a,b,c,d,n,w,h]of F){const s=P.length/3;P.push(...a,...b,...c,...d);for(let q=0;q<4;q++)N.push(...n);const uw=w/tile,uh=h/tile;T.push(0,uh,uw,uh,uw,0,0,0);I.push(s,s+1,s+2,s,s+2,s+3)}}
+ return{P,N,T,I}}
+async function glb(o){const tile=(o.tile||2.5)*(o.desen==='satranc'?2:o.desen==='renkli'?4:1);
+ const gm=geo(o.parca.filter(p=>p[6]==='m'),tile),gc=geo(o.parca.filter(p=>p[6]==='c'),100);
+ const imgs=await Promise.all(tex(o).map(png));const parts=[],acc=[],views=[],chunks=[];let off=0;
+ const add=(buf)=>{views.push({buffer:0,byteOffset:off,byteLength:buf.byteLength});chunks.push(buf);const pad=(4-buf.byteLength%4)%4;if(pad)chunks.push(new ArrayBuffer(pad));off+=buf.byteLength+pad;return views.length-1};
+ const prims=[];
+ for(const[g,mat]of[[gm,0],[gc,1]]){if(!g.I.length)continue;let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<g.P.length;i+=3)for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],g.P[i+k]);mx[k]=Math.max(mx[k],g.P[i+k])}
+  const a0=acc.length;acc.push({bufferView:add(new Uint16Array(g.I).buffer),componentType:5123,count:g.I.length,type:'SCALAR'},{bufferView:add(new Float32Array(g.P).buffer),componentType:5126,count:g.P.length/3,type:'VEC3',min:mn,max:mx},
+   {bufferView:add(new Float32Array(g.N).buffer),componentType:5126,count:g.N.length/3,type:'VEC3'},{bufferView:add(new Float32Array(g.T).buffer),componentType:5126,count:g.T.length/2,type:'VEC2'});
+  prims.push({attributes:{POSITION:a0+1,NORMAL:a0+2,TEXCOORD_0:a0+3},indices:a0,material:mat})}
+ const iv=imgs.map(add);
+ const j={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,name:o.ad}],meshes:[{primitives:prims}],
+  materials:[{name:'mozaik',pbrMetallicRoughness:{baseColorTexture:{index:0},metallicRoughnessTexture:{index:2},metallicFactor:0,roughnessFactor:1},normalTexture:{index:1}},
+   {name:'cam',pbrMetallicRoughness:{baseColorFactor:[.85,.95,.93,.28],metallicFactor:0,roughnessFactor:.05},alphaMode:'BLEND',doubleSided:true}],
+  samplers:[{magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497}],textures:iv.map(v=>({source:iv.indexOf(v),sampler:0})),images:iv.map(v=>({bufferView:v,mimeType:'image/png'})),
+  accessors:acc,bufferViews:views,buffers:[{byteLength:off}]};
  let js=new TextEncoder().encode(JSON.stringify(j));const jp=(4-js.length%4)%4;js=new Uint8Array([...js,...Array(jp).fill(32)]);
- const bin=new Uint8Array(off);let o=0;for(const c of chunks){bin.set(new Uint8Array(c),o);o+=c.byteLength}
- const total=12+8+js.length+8+bin.length,out=new Uint8Array(total),dv=new DataView(out.buffer);
+ const bin=new Uint8Array(off);let p=0;for(const c of chunks){bin.set(new Uint8Array(c),p);p+=c.byteLength}
+ const total=28+js.length+bin.length,out=new Uint8Array(total),dv=new DataView(out.buffer);
  dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,total,true);dv.setUint32(12,js.length,true);dv.setUint32(16,0x4E4F534A,true);out.set(js,20);
  dv.setUint32(20+js.length,bin.length,true);dv.setUint32(24+js.length,0x004E4942,true);out.set(bin,28+js.length);
  return URL.createObjectURL(new Blob([out],{type:'model/gltf-binary'}))}
-const q=new URLSearchParams(location.search).get('u')||'noctra';const k=U[q]?q:'noctra',u=U[k];
-document.title=u.ad+' · Odanda gör';ad.textContent=u.ad;olcu.textContent='Ölçüler (G×D×Y): '+u.g+' × '+u.d+' × '+u.y+' cm';
-mv.alt=u.ad+' 3D modeli';glb(u).then(s=>mv.src=s);
-list.innerHTML=Object.entries(U).map(([s,x])=>'<a href="?u='+s+'"'+(s===k?' class="on"':'')+'>'+x.ad.split(' ')[0]+'</a>').join('');
+const Q=new URLSearchParams(location.search);if(Q.get('gom'))document.body.classList.add('gom');
+const q=Q.get('u')||'noctra';const k=P[q]?q:'noctra',o=P[k];
+document.title=o.ad+' · Odanda gör';ad.textContent=o.ad;olcu.textContent='Ölçüler: '+o.olcu;mv.alt=o.ad+' 3D modeli';glb(o).then(s=>mv.src=s);
+sec.innerHTML=Object.entries(P).sort((a,b)=>a[1].ad.localeCompare(b[1].ad,'tr')).map(([s,x])=>'<option value="'+s+'"'+(s===k?' selected':'')+'>'+x.ad+'</option>').join('');
+sec.onchange=()=>{location.search='?u='+sec.value};
 mv.addEventListener('load',()=>{if(!mv.canActivateAR)noar.style.display='block'});
 </script></body></html>
