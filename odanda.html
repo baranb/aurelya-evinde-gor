@@ -105,6 +105,7 @@ ekle('rovena','Rovena Kadife Berjer','80 × 85 × 75 cm'+Y,[[0,6,5,80,36,75,'kad
 
 // Cam tuğla ürünler taranana kadar gizli
 for(const k in P)if(P[k].parca.some(p=>p[6]==='gb'))delete P[k];
+for(const k of['aluna','hylora','svelta','aluna-portia'])delete P[k];
 function tex(o){const n=128,g=6,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');const[b,gr]=R[o.renk];
  const per=o.desen==='satranc'?2:o.desen==='renkli'?4:1,ts=n/per;x.fillStyle=`rgb(${gr})`;x.fillRect(0,0,n,n);
  const pal=[[214,64,52],[240,180,40],[40,120,190],[60,160,90],[236,233,224],[230,120,40],[30,30,34],[200,90,160]];let s=7;
