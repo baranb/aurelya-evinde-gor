@@ -4,7 +4,8 @@
 const R={hardal:[[196,148,38],[215,200,170]],tera:[[204,158,112],[220,210,195]],beyaz:[[238,235,227],[206,201,191]],kirmizi:[[158,34,32],[205,190,185]],yesil:[[38,102,62],[200,205,195]],
  siyah:[[22,22,24],[72,72,74]],pembe:[[214,184,204],[226,218,222]],turuncu:[[226,112,40],[226,210,196]],mint:[[150,206,182],[222,230,224]],petrol:[[22,108,114],[200,210,208]],
  cikolata:[[86,50,34],[170,150,135]],bordo:[[110,30,40],[205,195,190]],strata:[[205,122,62],[232,222,210]],kum:[[214,196,166],[232,226,214]],kremit:[[150,62,48],[214,204,196]],lila:[[206,180,206],[230,222,226]],
- sari:[[232,186,42],[230,222,200]],turkuaz:[[46,172,182],[220,230,230]],koyuturkuaz:[[18,124,142],[205,215,215]],mavi:[[32,82,168],[210,215,225]],kahve:[[112,72,46],[200,185,170]]};
+ sari:[[232,186,42],[230,222,200]],turkuaz:[[46,172,182],[220,230,230]],koyuturkuaz:[[18,124,142],[205,215,215]],mavi:[[32,82,168],[210,215,225]],kahve:[[112,72,46],[200,185,170]],
+ lp_turkuaz:[[29,99,108],[236,233,226]],lp_kirmizi:[[179,35,34],[236,233,226]],lp_kahve:[[88,35,23],[236,233,226]],lp_sari:[[184,148,13],[236,233,226]],lp_bej:[[202,195,180],[236,233,226]],lp_mint:[[149,172,129],[236,233,226]],lp_pembe:[[159,136,133],[236,233,226]]};
 const DERZ={beyaz:[236,233,226],gri:[150,148,144],antrasit:[60,60,62]};
 // \u015eekil yard\u0131mc\u0131lar\u0131 (cm). Her par\u00e7a: [x,y,z,g,y,d,malzeme]
 const kolon=(g,d,y,x=0,z=0)=>[[x,0,z,g,y,d,'m']];
@@ -37,6 +38,16 @@ ekle('rosera-bedside','Rosera Lila Mozaik Komodin','40 \u00d7 30 \u00d7 44 cm',k
 for(const[k,a,r]of[['elara-dresuar','Elara Beyaz Mozaik Dresuar','beyaz'],['nova-dresuar','Nova Siyah Mozaik Dresuar','siyah'],['greva-dresuar','Greva Mint Ye\u015fili Mozaik Dresuar','mint'],['truva-dresuar','Truva Kahverengi Mozaik Dresuar','cikolata'],['sovena-dresuar','Sovena Alt\u0131n Sar\u0131s\u0131 Mozaik Dresuar','hardal'],['supernova-dresuar','Supernova Renkli Mozaik Dresuar','beyaz']])
  ekle(k,a,'48 \u00d7 20 \u00d7 81 cm',konsol(48,20,81),r,k==='supernova-dresuar'?{desen:'renkli'}:{});
 ekle('aeria-orta-sehpa','Aeria Beyaz Mozaik Orta Sehpa','100 \u00d7 31 \u00d7 31 cm',kopru(100,31,31),'beyaz');
+// Lapidara serisi (5x5 cam mozaik, renk = secili varyant)
+const LPAD={lp_turkuaz:'Turkuaz',lp_kirmizi:'K\u0131rm\u0131z\u0131',lp_kahve:'Kahverengi',lp_sari:'Sar\u0131',lp_bej:'Bej',lp_mint:'Mint',lp_pembe:'A\u00e7\u0131k Pembe'};
+const LPVR={};for(const k in LPAD)LPVR[LPAD[k]]=k;
+const lpRenk=()=>{const e=document.querySelector('.variant-types.selected-circle');return LPVR[e&&e.textContent.trim()]||'lp_turkuaz'};
+for(const[k,a,olcu,parca]of[
+ ['lapidara-kare-masa','Lapidara Kare Masa','91 \u00d7 91 \u00d7 76 cm',[[0,0,0,45,71,45,'m'],[0,71,0,91,5,91,'m']]],
+ ['lapidara-masa','Lapidara Masa','141 \u00d7 91 \u00d7 76 cm',[[0,0,0,85,71,45,'m'],[0,71,0,141,5,91,'m']]],
+ ['lapidara-dresuar','Lapidara Dresuar','91 \u00d7 44 \u00d7 91 cm',[[-11.5,0,0,15,86,25,'m'],[11.5,0,0,15,86,25,'m'],[0,86,0,91,5,44,'m']]],
+ ['lapidara-orta-sehpa','Lapidara Orta Sehpa','86 \u00d7 44 \u00d7 38 cm',[[0,0,0,48,33,26,'m'],[0,33,0,86,5,44,'m']]]]){
+ ekle(k,a,olcu,parca,'lp_turkuaz',{tile:5});Object.defineProperty(P[k],'renk',{get:lpRenk,enumerable:true,configurable:true})}
 for(const[k,a,r]of[['vireya-orta-sehpa','Vireya Ye\u015fil Mozaik Orta Sehpa','yesil'],['savira-orta-sehpa','Savira Hardal Mozaik Orta Sehpa','hardal'],['noira-orta-sehpa','Noira Siyah Mozaik Orta Sehpa','siyah'],['thalora-orta-sehpa','Thalora Petrol Ye\u015fili Mozaik Orta Sehpa','petrol'],['mirela-orta-sehpa','Mirela Mint Ye\u015fili Mozaik Orta Sehpa','mint']])
  ekle(k,a,'79 \u00d7 37 \u00d7 37 cm',kopru(79,37,37),r);
 const aera=r=>[...kolon(15,15,30,-35,-35),...kolon(15,15,30,35,-35),...kolon(15,15,30,-35,35),...kolon(15,15,30,35,35),...camUst(100,100,31)];
@@ -223,7 +234,7 @@ const KT_SEKIL={
  rafli:{ad:'Rafl\u0131 orta sehpa',g:100,d:55,y:45,f:(G,D,Y,t)=>[[0,Y-t,0,G,t,D,'m'],[0,0,0,G,t,D,'m'],[-(G-t)/2,t,0,t,Y-2*t,D,'m'],[(G-t)/2,t,0,t,Y-2*t,D,'m']]},
  bench:{ad:'Bench',g:110,d:40,y:45,f:(G,D,Y,t)=>kopru(G,D,Y,t*2)},
  c:{ad:'C sehpa',g:45,d:35,y:55,f:(G,D,Y,t)=>[[0,Y-t,0,G,t,D,'m'],[0,0,0,G,t,D,'m'],[-(G-t)/2,t,0,t,Y-2*t,D,'m']]},
- dresuar:{ad:'Dresuar',g:100,d:40,y:85,f:(G,D,Y,t)=>{const lg=Math.max(t*2,Math.round(G*.22/t)*t),ld=Math.max(t*2,Math.round(D*.7/t)*t),x=Math.round(G*.17);return[[-x,0,0,lg,Y-t,ld,'m'],[x,0,0,lg,Y-t,ld,'m'],[0,Y-t,0,G,t,D,'m']]}},
+ dresuar:{ad:'Dresuar',g:91,d:44,y:91,f:(G,D,Y,t)=>{const lg=Math.max(t*2,Math.round(G*.165/t)*t),ld=Math.max(t*2,Math.round(D*.57/t)*t),x=Math.round(G*.126*10)/10;return[[-x,0,0,lg,Y-t,ld,'m'],[x,0,0,lg,Y-t,ld,'m'],[0,Y-t,0,G,t,D,'m']]}},
  tkolon:{ad:'Cam tu\u011fla yan sehpa',cam:1,g:2,d:2,y:2},
  tikili:{ad:'Cam tu\u011fla orta sehpa',cam:1,g:4,d:2,y:2}};
 const KT={sekil:'kup',tile:2.5,renk:'beyaz',renk2:'siyah',desen:'duz',derz:'beyaz',G:40,D:40,Y:45,ust:'ceviz',isik:0,adim:0};
@@ -248,7 +259,7 @@ function ktUrun(o,k){let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const q of o.p
  KT_SEKIL.urun={tile0:o.tile||2.5,ad:'Bu \u00fcr\u00fcn: '+o.ad.replace(/^Aurelya /,''),g:r1(G0),d:r1(D0),y:r1(Y0),f:(G,D,Y)=>o.parca.map(q=>{const a=q.slice();a[0]=q[0]*G/G0;a[3]=q[3]*G/G0;a[1]=q[1]*Y/Y0;a[4]=q[4]*Y/Y0;a[2]=q[2]*D/D0;a[5]=q[5]*D/D0;return a})};
  KT.sekil='urun';KT.G=r1(G0);KT.D=r1(D0);KT.Y=r1(Y0);KT.tile=o.tile||2.5;KT.tileH=o.tileH||0;KT.kumas=o.kumas;KT.renk=R[o.renk]?o.renk:'beyaz';
  if(o.desen==='satranc'){KT.desen='dama';KT.renk='beyaz';KT.renk2='siyah'}else KT.desen=o.desen==='renkli'?'renkli':'duz';
- if(!KT_RENK[KT.renk])KT_RENK[KT.renk]=KT.renk}
+ if(!KT_RENK[KT.renk])KT_RENK[KT.renk]=LPAD[KT.renk]||KT.renk}
 let ktT=null,ktUrl='';
 function ktCiz(ov){const mv=ov.querySelector('model-viewer'),S=KT_SEKIL[KT.sekil];
  const f=ktFiyat();ov.querySelector('.kt-fiyat').textContent=KT_FIYAT?ktTL(f.fiyat):'';ov.querySelector('.kt-ozet').textContent=ktOzet();
