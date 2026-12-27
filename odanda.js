@@ -202,7 +202,7 @@ function ac(k){const o=P[k];const ov=document.createElement('div');ov.className=
   b.onclick=()=>{const hedef=location.origin+location.pathname+location.search+'#odanda';
    if(/android/i.test(navigator.userAgent)){location.href='intent://'+location.host+location.pathname+location.search+'#odanda#Intent;scheme=https;S.browser_fallback_url='+encodeURIComponent(hedef)+';end';return}
    let k=ov.querySelector('.aur3d-yol');if(!k){k=document.createElement('div');k.className='aur3d-yol';
-    k.innerHTML='<b>Instagram i\u00e7inde kamera a\u00e7\u0131lam\u0131yor</b><span>Sa\u011f \u00fcstteki <b>\u2022\u2022\u2022</b> men\u00fcs\u00fcne bas, <b>"Taray\u0131c\u0131da a\u00e7"</b>\u0131 se\u00e7. Sayfa Safari\'de a\u00e7\u0131l\u0131nca 3D pencere kendili\u011finden gelir, oradan "Odanda g\u00f6r"e bas.</span><button type="button">Linki kopyala</button>';
+    k.innerHTML='<b>Instagram i\u00e7inde kamera a\u00e7\u0131lam\u0131yor</b><span>Sa\u011f \u00fcstteki <b>\u2022\u2022\u2022</b> men\u00fcs\u00fcne bas, <b>"Harici taray\u0131c\u0131da a\u00e7"</b> (ya da "Safari\'de a\u00e7") se\u00e7. Sayfa Safari\'de a\u00e7\u0131l\u0131nca 3D pencere kendili\u011finden gelir, oradan "Odanda g\u00f6r"e bas.</span><button type="button">Linki kopyala</button>';
     k.querySelector('button').onclick=()=>{const t=k.querySelector('button');const ok=()=>{t.textContent='Kopyaland\u0131 \u2014 Safari\'ye yap\u0131\u015ft\u0131r'};
      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(hedef).then(ok,()=>{prompt('Linki kopyala:',hedef)});else prompt('Linki kopyala:',hedef)};
     b.replaceWith(k);ov.querySelector('.aur3d-not').textContent=''}
