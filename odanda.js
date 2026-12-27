@@ -216,7 +216,7 @@ function tak(){const k=slug();const var_=document.querySelector('.aur3d-btn');if
  if(location.hash==='#odanda'&&!UYG){history.replaceState(null,'',location.pathname+location.search);ac(k)}}
 // ---------- Kendin tasarla ----------
 const KT_WA='905536299523';
-const KT_RENK={beyaz:'Beyaz',siyah:'Siyah',kum:'Kum beji',tera:'Tera',hardal:'Hardal',sari:'Sar\u0131',turuncu:'Turuncu',kirmizi:'K\u0131rm\u0131z\u0131',kremit:'Kremit',bordo:'Bordo',pembe:'Pembe',lila:'Lila',mint:'Mint',yesil:'Ye\u015fil',turkuaz:'Turkuaz',koyuturkuaz:'Koyu turkuaz',petrol:'Petrol',mavi:'Mavi',kahve:'Kahverengi',cikolata:'\u00c7ikolata'};
+const KT_RENK={beyaz:'Beyaz',siyah:'Siyah',kum:'Kum beji',tera:'Tera',hardal:'Hardal',sari:'Sar\u0131',turuncu:'Turuncu',kirmizi:'K\u0131rm\u0131z\u0131',kremit:'Kremit',bordo:'Bordo',pembe:'Pembe',lila:'Lila',mint:'Mint',yesil:'Ye\u015fil',turkuaz:'Turkuaz',koyuturkuaz:'Koyu turkuaz',petrol:'Petrol',mavi:'Mavi',kahve:'Kahverengi',cikolata:'\u00c7ikolata',strata:'Turuncu',kremit:'Kremit'};const KT_FIYAT=false;
 const KT_SEKIL={
  kup:{ad:'K\u00fcp / Yan sehpa',g:40,d:40,y:45,f:(G,D,Y,t)=>kolon(G,D,Y)},
  blok:{ad:'Blok ayakl\u0131 sehpa / masa',g:90,d:45,y:40,f:(G,D,Y,t)=>{const pg=Math.max(t*2,Math.round(G*.55/t)*t),pd=Math.max(t*2,Math.round(D*.6/t)*t);return[[0,0,0,pg,Y-t,pd,'m'],[0,Y-t,0,G,t,D,'m']]}},
@@ -228,7 +228,7 @@ const KT_SEKIL={
  tikili:{ad:'Cam tu\u011fla orta sehpa',cam:1,g:4,d:2,y:2}};
 const KT={sekil:'kup',tile:2.5,renk:'beyaz',renk2:'siyah',desen:'duz',derz:'beyaz',G:40,D:40,Y:45,ust:'ceviz',isik:0,adim:0};
 function ktParca(){const S=KT_SEKIL[KT.sekil];
- if(!S.cam)return S.f(KT.G,KT.D,KT.Y,KT.tile===5?5:5);
+ if(!S.cam)return S.f(KT.G,KT.D,KT.Y,5);
  const b=19,G=KT.G*b,D=KT.D*b,Y=KT.Y*b,ust=KT.ust==='yok'?[]:[[0,Y,0,G+4,3,D+4,KT.ust==='cam'?'c':'ceviz']];
  if(KT.sekil==='tkolon')return[[0,0,0,G,Y,D,'gb'],...ust];
  return[[-(G-b)/2,0,0,b,Y,D,'gb'],[(G-b)/2,0,0,b,Y,D,'gb'],...ust]}
@@ -242,39 +242,45 @@ function ktFiyat(){const S=KT_SEKIL[KT.sekil];
 const ktTL=n=>n.toLocaleString('tr-TR')+' \u20ba';
 function ktOzet(){const S=KT_SEKIL[KT.sekil];
  if(S.cam)return S.ad+' \u00b7 '+(KT.G*19)+' \u00d7 '+(KT.D*19)+' \u00d7 '+(KT.Y*19+(KT.ust==='yok'?0:3))+' cm \u00b7 \u00fcst: '+({ceviz:'ceviz',cam:'cam',yok:'yok'})[KT.ust]+(KT.isik?' \u00b7 \u0131\u015f\u0131kl\u0131':'');
- return S.ad+' \u00b7 '+KT.G+' \u00d7 '+KT.D+' \u00d7 '+KT.Y+' cm \u00b7 '+(KT.tile===5?'5\u00d75':'2,5\u00d72,5')+' cm mozaik \u00b7 '+KT_RENK[KT.renk]+(KT.desen!=='duz'?' + '+KT_RENK[KT.renk2]:'')+' \u00b7 '+({duz:'d\u00fcz',dama:'damal\u0131',serit:'\u00e7izgili',karisik:'kar\u0131\u015f\u0131k'})[KT.desen]+' \u00b7 derz '+KT.derz}
+ const v=n=>String(n).replace('.',',');return S.ad+' \u00b7 '+v(KT.G)+' \u00d7 '+v(KT.D)+' \u00d7 '+v(KT.Y)+' cm \u00b7 '+String(KT.tile).replace('.',',')+'\u00d7'+String(KT.tile).replace('.',',')+' cm mozaik \u00b7 '+KT_RENK[KT.renk]+(['dama','serit','karisik'].includes(KT.desen)?' + '+KT_RENK[KT.renk2]:'')+' \u00b7 '+({duz:'d\u00fcz',dama:'damal\u0131',serit:'\u00e7izgili',karisik:'kar\u0131\u015f\u0131k',renkli:'renkli'})[KT.desen]+' \u00b7 derz '+KT.derz}
+function ktUrun(o,k){let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const q of o.parca){const[x,y,z,g,h,d]=q;mn=[Math.min(mn[0],x-g/2),Math.min(mn[1],y),Math.min(mn[2],z-d/2)];mx=[Math.max(mx[0],x+g/2),Math.max(mx[1],y+h),Math.max(mx[2],z+d/2)]}
+ const G0=mx[0]-mn[0],Y0=mx[1]-mn[1],D0=mx[2]-mn[2],r1=v=>Math.round(v*10)/10;
+ KT_SEKIL.urun={tile0:o.tile||2.5,ad:'Bu \u00fcr\u00fcn: '+o.ad.replace(/^Aurelya /,''),g:r1(G0),d:r1(D0),y:r1(Y0),f:(G,D,Y)=>o.parca.map(q=>{const a=q.slice();a[0]=q[0]*G/G0;a[3]=q[3]*G/G0;a[1]=q[1]*Y/Y0;a[4]=q[4]*Y/Y0;a[2]=q[2]*D/D0;a[5]=q[5]*D/D0;return a})};
+ KT.sekil='urun';KT.G=r1(G0);KT.D=r1(D0);KT.Y=r1(Y0);KT.tile=o.tile||2.5;KT.tileH=o.tileH||0;KT.kumas=o.kumas;KT.renk=R[o.renk]?o.renk:'beyaz';
+ if(o.desen==='satranc'){KT.desen='dama';KT.renk='beyaz';KT.renk2='siyah'}else KT.desen=o.desen==='renkli'?'renkli':'duz';
+ if(!KT_RENK[KT.renk])KT_RENK[KT.renk]=KT.renk}
 let ktT=null,ktUrl='';
 function ktCiz(ov){const mv=ov.querySelector('model-viewer'),S=KT_SEKIL[KT.sekil];
- const f=ktFiyat();ov.querySelector('.kt-fiyat').textContent=ktTL(f.fiyat);ov.querySelector('.kt-ozet').textContent=ktOzet();
- clearTimeout(ktT);ktT=setTimeout(()=>{mvYukle().then(()=>glb({ad:'Aurelya tasar\u0131m',parca:ktParca(),renk:KT.renk,renk2:KT.renk2,desen:KT.desen,derz:KT.derz,tile:KT.tile})).then(u=>{if(ktUrl)URL.revokeObjectURL(ktUrl);ktUrl=u;mv.src=u}).catch(()=>{})},180)}
+ const f=ktFiyat();ov.querySelector('.kt-fiyat').textContent=KT_FIYAT?ktTL(f.fiyat):'';ov.querySelector('.kt-ozet').textContent=ktOzet();
+ clearTimeout(ktT);ktT=setTimeout(()=>{mvYukle().then(()=>glb({ad:'Aurelya tasar\u0131m',parca:ktParca(),renk:KT.renk,renk2:KT.renk2,desen:KT.desen,derz:KT.derz,tile:KT.tile,tileH:KT.sekil==='urun'?KT.tileH||undefined:undefined,kumas:KT.kumas})).then(u=>{if(ktUrl)URL.revokeObjectURL(ktUrl);ktUrl=u;mv.src=u}).catch(()=>{})},180)}
 function ktPanel(ov){const S=KT_SEKIL[KT.sekil],el=ov.querySelector('.kt-panel'),cam=!!S.cam;
  ov.querySelectorAll('.kt-tab').forEach((b,i)=>{b.setAttribute('aria-pressed',i===KT.adim);b.style.display=(cam&&i===2)?'none':'';if(i===3)b.textContent=cam?'4 \u00dcst / \u0131\u015f\u0131k':'4 Desen'});
  const cip=(ad,val,sec,lbl)=>'<button type="button" class="kt-cip" data-k="'+ad+'" data-v="'+val+'" aria-pressed="'+(sec)+'">'+lbl+'</button>';
- const say=(k,lbl,min,max,step,unit)=>'<div class="kt-say"><span>'+lbl+'</span><button type="button" data-s="'+k+'" data-d="-1">\u2212</button><b>'+KT[k]+unit+'</b><button type="button" data-s="'+k+'" data-d="1">+</button></div>';
+ const say=(k,lbl,min,max,step,unit)=>'<div class="kt-say"><span>'+lbl+'</span><button type="button" data-s="'+k+'" data-d="-1">\u2212</button><b>'+String(KT[k]).replace('.',',')+unit+'</b><button type="button" data-s="'+k+'" data-d="1">+</button></div>';
  let h='';
- if(KT.adim===0)h='<div class="kt-grid">'+Object.entries(KT_SEKIL).map(([k,v])=>cip('sekil',k,KT.sekil===k,v.ad)).join('')+'</div>';
+ if(KT.adim===0)h='<div class="kt-grid">'+Object.entries(KT_SEKIL).sort((a,b)=>(b[0]==='urun')-(a[0]==='urun')).map(([k,v])=>cip('sekil',k,KT.sekil===k,v.ad)).join('')+'</div>';
  if(KT.adim===1)h=cam?say('G','En (tu\u011fla)',1,6,1,'')+say('D','Derinlik (tu\u011fla)',1,4,1,'')+say('Y','Y\u00fckseklik (tu\u011fla)',1,5,1,'')+'<p class="kt-not">1 tu\u011fla = 19 cm</p>'
-  :say('G','En',20,200,5,' cm')+say('D','Derinlik',20,100,5,' cm')+say('Y','Y\u00fckseklik',20,100,5,' cm')+'<div class="kt-grid">'+cip('tile','2.5',KT.tile===2.5,'2,5 \u00d7 2,5 cm mozaik')+cip('tile','5',KT.tile===5,'5 \u00d7 5 cm mozaik')+'</div>';
+  :say('G','En',20,200,5,' cm')+say('D','Derinlik',20,100,5,' cm')+say('Y','Y\u00fckseklik',20,100,5,' cm')+'<div class="kt-grid">'+[...new Set([2.5,5].concat(KT_SEKIL.urun&&KT_SEKIL.urun.tile0?[KT_SEKIL.urun.tile0]:[]))].map(t=>cip('tile',String(t),KT.tile===t,String(t).replace('.',',')+' \u00d7 '+String(t).replace('.',',')+' cm mozaik')).join('')+'</div>';
  if(KT.adim===2){const sw=(k,a)=>Object.keys(KT_RENK).map(r=>'<button type="button" class="kt-sw" data-k="'+k+'" data-v="'+r+'" title="'+KT_RENK[r]+'" aria-pressed="'+(KT[k]===r)+'" style="background:rgb('+R[r][0].join(',')+')"></button>').join('');
-  h='<b class="kt-alt">Ana renk: '+KT_RENK[KT.renk]+'</b><div class="kt-sws">'+sw('renk')+'</div>'+(KT.desen!=='duz'?'<b class="kt-alt">\u0130kinci renk: '+KT_RENK[KT.renk2]+'</b><div class="kt-sws">'+sw('renk2')+'</div>':'')+
+  h='<b class="kt-alt">Ana renk: '+KT_RENK[KT.renk]+'</b><div class="kt-sws">'+sw('renk')+'</div>'+(['dama','serit','karisik'].includes(KT.desen)?'<b class="kt-alt">\u0130kinci renk: '+KT_RENK[KT.renk2]+'</b><div class="kt-sws">'+sw('renk2')+'</div>':'')+
    '<b class="kt-alt">Derz</b><div class="kt-grid">'+cip('derz','beyaz',KT.derz==='beyaz','Beyaz')+cip('derz','gri',KT.derz==='gri','Gri')+cip('derz','antrasit',KT.derz==='antrasit','Antrasit')+'</div>'}
  if(KT.adim===3){if(cam)h='<b class="kt-alt">\u00dcst tabla</b><div class="kt-grid">'+cip('ust','ceviz',KT.ust==='ceviz','Ceviz')+cip('ust','cam',KT.ust==='cam','Cam')+cip('ust','yok',KT.ust==='yok','Yok')+'</div><div class="kt-grid">'+cip('isik','1',KT.isik===1,'I\u015f\u0131kl\u0131 (LED)')+cip('isik','0',KT.isik===0,'I\u015f\u0131ks\u0131z')+'</div>';
-  else h='<div class="kt-grid">'+cip('desen','duz',KT.desen==='duz','D\u00fcz')+cip('desen','dama',KT.desen==='dama','Damal\u0131')+cip('desen','serit',KT.desen==='serit','\u00c7izgili')+cip('desen','karisik',KT.desen==='karisik','Kar\u0131\u015f\u0131k')+'<button type="button" class="kt-cip kt-sasirt">\u015ea\u015f\u0131rt beni</button></div><p class="kt-not">Damal\u0131, \u00e7izgili ve kar\u0131\u015f\u0131kta ikinci rengi "Renk" ad\u0131m\u0131ndan se\u00e7.</p>'}
- if(KT.adim===4){const f=ktFiyat();h='<p class="kt-not" style="margin-top:0">'+ktOzet()+'</p><p class="kt-not">Tahmini fiyat: <b>'+ktTL(f.fiyat)+'</b> ('+f.detay+'). Kesin fiyat ve teslim s\u00fcresini WhatsApp\'tan onaylar\u0131z. El yap\u0131m\u0131d\u0131r, \u0130stanbul i\u00e7i kendi ekibimizle teslim edilir.</p><button type="button" class="kt-gonder">WhatsApp\'tan g\u00f6nder</button>'}
+  else h='<div class="kt-grid">'+cip('desen','duz',KT.desen==='duz','D\u00fcz')+cip('desen','dama',KT.desen==='dama','Damal\u0131')+cip('desen','serit',KT.desen==='serit','\u00c7izgili')+cip('desen','karisik',KT.desen==='karisik','Kar\u0131\u015f\u0131k')+cip('desen','renkli',KT.desen==='renkli','Renkli')+'<button type="button" class="kt-cip kt-sasirt">\u015ea\u015f\u0131rt beni</button></div><p class="kt-not">Damal\u0131, \u00e7izgili ve kar\u0131\u015f\u0131kta ikinci rengi "Renk" ad\u0131m\u0131ndan se\u00e7.</p>'}
+ if(KT.adim===4){const f=ktFiyat();h='<p class="kt-not" style="margin-top:0">'+ktOzet()+'</p><p class="kt-not">'+(KT_FIYAT?'Tahmini fiyat: <b>'+ktTL(f.fiyat)+'</b> ('+f.detay+'). ':'')+'Fiyat ve teslim s\u00fcresini WhatsApp\'tan iletiriz. El yap\u0131m\u0131d\u0131r, \u0130stanbul i\u00e7i kendi ekibimizle teslim edilir.</p><button type="button" class="kt-gonder">WhatsApp\'tan g\u00f6nder</button>'}
  el.innerHTML=h}
 function ktAc(){if(document.querySelector('.kt-ov'))return;const ov=document.createElement('div');ov.className='aur3d-ov kt-ov';
- ov.innerHTML='<div class="aur3d-box kt-box"><button class="aur3d-x" aria-label="Kapat">\u00d7</button><div class="aur3d-hd"><b>Kendin tasarla</b><span>\u015eeklini, \u00f6l\u00e7\u00fcn\u00fc, rengini se\u00e7; fiyat\u0131 an\u0131nda g\u00f6r.</span></div>'+
+ ov.innerHTML='<div class="aur3d-box kt-box"><button class="aur3d-x" aria-label="Kapat">\u00d7</button><div class="aur3d-hd"><b>Kendin tasarla</b><span>\u015eeklini, \u00f6l\u00e7\u00fcn\u00fc, rengini ve desenini se\u00e7.</span></div>'+
   '<model-viewer camera-controls touch-action="pan-y" shadow-intensity="1" shadow-softness=".8" exposure="1.05" environment-image="neutral" camera-orbit="35deg 70deg auto" '+(UYG?'':'ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" ')+'><button slot="ar-button" class="aur3d-ar">\ud83d\udcf1 Odanda g\u00f6r</button></model-viewer>'+
   '<div class="kt-alt-bar"><span class="kt-ozet"></span><b class="kt-fiyat"></b></div><div class="kt-tabs">'+['1 \u015eekil','2 \u00d6l\u00e7\u00fc','3 Renk','4 Desen','5 G\u00f6nder'].map((t,i)=>'<button type="button" class="kt-tab" data-a="'+i+'">'+t+'</button>').join('')+'</div><div class="kt-panel"></div></div>';
  const kapat=()=>{ov.remove();document.documentElement.style.overflow='';if(location.hash==='#kendin-tasarla')history.replaceState(null,'',location.pathname+location.search)};
  ov.querySelector('.aur3d-x').onclick=kapat;ov.onclick=e=>{if(e.target===ov)kapat()};
  ov.querySelector('.kt-tabs').onclick=e=>{const b=e.target.closest('.kt-tab');if(!b)return;KT.adim=+b.dataset.a;ktPanel(ov)};
  ov.querySelector('.kt-panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.classList.contains('kt-gonder')){const f=ktFiyat();window.open('https://wa.me/'+KT_WA+'?text='+encodeURIComponent('Merhaba, Kendin tasarla ile bir \u00fcr\u00fcn tasarlad\u0131m:\n'+ktOzet()+'\nTahmini fiyat: '+ktTL(f.fiyat)+'\nSayfa: '+location.origin+location.pathname),'_blank');return}
+  if(b.classList.contains('kt-gonder')){const f=ktFiyat();window.open('https://wa.me/'+KT_WA+'?text='+encodeURIComponent('Merhaba, Kendin tasarla ile bir \u00fcr\u00fcn tasarlad\u0131m:\n'+ktOzet()+(KT_FIYAT?'\nTahmini fiyat: '+ktTL(f.fiyat):'\nFiyat bilgisi alabilir miyim?')+'\nSayfa: '+location.origin+location.pathname),'_blank');return}
   if(b.classList.contains('kt-sasirt')){const ks=Object.keys(KT_RENK),r=()=>ks[Math.floor(Math.random()*ks.length)];KT.renk=r();do{KT.renk2=r()}while(KT.renk2===KT.renk);KT.desen=['dama','serit','karisik'][Math.floor(Math.random()*3)];KT.derz=['beyaz','gri','antrasit'][Math.floor(Math.random()*3)];ktPanel(ov);ktCiz(ov);return}
-  if(b.dataset.s){const k=b.dataset.s,cam=KT_SEKIL[KT.sekil].cam,st=cam?1:5,lim=cam?{G:[1,6],D:[1,4],Y:[1,5]}:{G:[20,200],D:[20,100],Y:[20,100]};KT[k]=Math.min(lim[k][1],Math.max(lim[k][0],KT[k]+st*(+b.dataset.d)));ktPanel(ov);ktCiz(ov);return}
+  if(b.dataset.s){const k=b.dataset.s,cam=KT_SEKIL[KT.sekil].cam,st=cam?1:5,lim=cam?{G:[1,6],D:[1,4],Y:[1,5]}:{G:[20,200],D:[20,100],Y:[20,100]};KT[k]=Math.min(lim[k][1],Math.max(lim[k][0],cam?KT[k]+st*(+b.dataset.d):(+b.dataset.d>0?Math.floor(KT[k]/5)*5+5:Math.ceil(KT[k]/5)*5-5)));ktPanel(ov);ktCiz(ov);return}
   if(b.dataset.k){const k=b.dataset.k;let v=b.dataset.v;if(k==='tile'||k==='isik')v=+v;KT[k]=v;
-   if(k==='sekil'){const S=KT_SEKIL[v];KT.G=S.g;KT.D=S.d;KT.Y=S.y;KT.adim=1}
+   if(k==='sekil'){const S=KT_SEKIL[v];KT.G=S.g;KT.D=S.d;KT.Y=S.y;KT.adim=1;if(v!=='urun'){KT.tileH=0;KT.kumas=undefined}}
    ktPanel(ov);ktCiz(ov)}};
  document.body.appendChild(ov);document.documentElement.style.overflow='hidden';ktPanel(ov);ktCiz(ov)}
 window.aurelyaTasarla=ktAc;
@@ -290,7 +296,7 @@ const ktCss=`.kt-box{height:min(860px,94vh)}.kt-box model-viewer{min-height:220p
 function ktTak(){const k=slug();if(document.querySelector('.kt-btn'))return;const o=P[k];if(!o||o.dosya&&k!=='siena')return;
  const kat=o.parca.some(p=>p[6]==='gb')||k==='siena'?'cam':o.parca.some(p=>p[6]==='m'||String(p[6]).startsWith('m:'))?'moz':'';if(!kat)return;
  const a=document.querySelector('.aur3d-btn');if(!a)return;const b=document.createElement('button');b.type='button';b.className='kt-btn';b.textContent='\u270e KEND\u0130N TASARLA \u00b7 \u00d6L\u00c7\u00dc VE RENG\u0130N\u0130 SE\u00c7';
- b.onclick=()=>{if(kat==='cam'){KT.sekil='tkolon';const S=KT_SEKIL.tkolon;KT.G=S.g;KT.D=S.d;KT.Y=S.y}else if(o.renk&&R[o.renk])KT.renk=o.renk;KT.adim=0;ktAc()};a.insertAdjacentElement('afterend',b)}
+ b.onclick=()=>{if(o.dosya){delete KT_SEKIL.urun;KT.sekil='tkolon';const S=KT_SEKIL.tkolon;KT.G=S.g;KT.D=S.d;KT.Y=S.y}else ktUrun(o,k);KT.adim=1;ktAc()};a.insertAdjacentElement('afterend',b)}
 
 const st=document.createElement('style');st.textContent=css+ktCss;document.head.appendChild(st);
 const herIki=()=>{tak();ktTak()};herIki();new MutationObserver(()=>{clearTimeout(window.__aur3dT);window.__aur3dT=setTimeout(herIki,250)}).observe(document.body,{childList:true,subtree:true});
