@@ -182,6 +182,7 @@ const css=`.aur3d-btn{width:100%;margin-top:10px;padding:14px 16px;border:1px so
 .aur3d-ar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#1d1b18;color:#fff;border:0;border-radius:999px;padding:14px 22px;font-size:15px;font-weight:600}
 .aur3d-dz{display:flex;flex-wrap:wrap;gap:6px;padding:4px 18px 8px}.aur3d-dz button{border:1px solid #cfc8bc;background:#fff;color:#1d1b18;border-radius:999px;padding:7px 12px;font:500 13px/1 inherit;cursor:pointer}.aur3d-dz button[aria-pressed=true]{background:#1d1b18;color:#fff;border-color:#1d1b18}
 .aur3d-ar2{position:static;transform:none;align-self:center;margin:10px auto 0}
+.aur3d-yol{margin:10px 14px 0;padding:12px 14px;border-radius:12px;background:#1d1b18;color:#fff;font-size:14px;line-height:1.4;display:flex;flex-direction:column;gap:8px;text-align:left}.aur3d-yol button{align-self:flex-start;border:0;border-radius:999px;background:#fff;color:#1d1b18;padding:9px 16px;font:600 14px/1 inherit;cursor:pointer}
 .aur3d-not{font-size:12px;color:#77716a;text-align:center;padding:8px 14px 12px;margin:0}`;
 function ac(k){const o=P[k];const ov=document.createElement('div');ov.className='aur3d-ov';
  ov.innerHTML='<div class="aur3d-box"><button class="aur3d-x" aria-label="Kapat">\u00d7</button><div class="aur3d-hd"><b></b><span></span></div><model-viewer camera-controls touch-action="pan-y" shadow-intensity="1" shadow-softness=".8" exposure="1.05" environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" auto-rotate auto-rotate-delay="1500" rotation-per-second="12deg"><button slot="ar-button" class="aur3d-ar">\ud83d\udcf1 Odanda g\u00f6r</button></model-viewer><p class="aur3d-not">\u00c7evirmek i\u00e7in s\u00fcr\u00fckle. Telefonda "Odanda g\u00f6r"e bas\u0131p kameray\u0131 yere tutarsan \u00fcr\u00fcn ger\u00e7ek \u00f6l\u00e7\u00fcs\u00fcyle odana yerle\u015fir.</p></div>';
@@ -197,9 +198,13 @@ function ac(k){const o=P[k];const ov=document.createElement('div');ov.className=
  if(UYG){mv.removeAttribute('ar');const sb=mv.querySelector('[slot=ar-button]');if(sb)sb.remove();mv.addEventListener('load',()=>{if(ov.querySelector('.aur3d-ar2'))return;
   const b=document.createElement('button');b.type='button';b.className='aur3d-ar aur3d-ar2';b.textContent='\ud83d\udcf1 Odanda g\u00f6r';
   b.onclick=()=>{const hedef=location.origin+location.pathname+location.search+'#odanda';
-   if(/android/i.test(navigator.userAgent))location.href='intent://'+location.host+location.pathname+location.search+'#odanda#Intent;scheme=https;S.browser_fallback_url='+encodeURIComponent(hedef)+';end';
-   else location.href='x-safari-'+hedef;
-   setTimeout(()=>{ov.querySelector('.aur3d-not').textContent='A\u00e7\u0131lmad\u0131ysa sa\u011f \u00fcstteki \u2022\u2022\u2022 men\u00fcs\u00fcnden "Taray\u0131c\u0131da a\u00e7"\u0131 se\u00e7, sonra 3D G\u00d6R \u00b7 ODANDA G\u00d6R butonuna tekrar bas.'},1500)};
+   if(/android/i.test(navigator.userAgent)){location.href='intent://'+location.host+location.pathname+location.search+'#odanda#Intent;scheme=https;S.browser_fallback_url='+encodeURIComponent(hedef)+';end';return}
+   let k=ov.querySelector('.aur3d-yol');if(!k){k=document.createElement('div');k.className='aur3d-yol';
+    k.innerHTML='<b>Instagram i\u00e7inde kamera a\u00e7\u0131lam\u0131yor</b><span>Sa\u011f \u00fcstteki <b>\u2022\u2022\u2022</b> men\u00fcs\u00fcne bas, <b>"Taray\u0131c\u0131da a\u00e7"</b>\u0131 se\u00e7. Sayfa Safari\'de a\u00e7\u0131l\u0131nca 3D pencere kendili\u011finden gelir, oradan "Odanda g\u00f6r"e bas.</span><button type="button">Linki kopyala</button>';
+    k.querySelector('button').onclick=()=>{const t=k.querySelector('button');const ok=()=>{t.textContent='Kopyaland\u0131 \u2014 Safari\'ye yap\u0131\u015ft\u0131r'};
+     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(hedef).then(ok,()=>{prompt('Linki kopyala:',hedef)});else prompt('Linki kopyala:',hedef)};
+    b.replaceWith(k);ov.querySelector('.aur3d-not').textContent=''}
+   try{location.href='x-safari-'+hedef}catch(_){}};
   mv.after(b);ov.querySelector('.aur3d-not').textContent='Odana yerle\u015ftirmek i\u00e7in "Odanda g\u00f6r"e bas: sayfa telefonunun taray\u0131c\u0131s\u0131nda a\u00e7\u0131l\u0131r.'})}}
 const UYG=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|musical_ly|BytedanceWebview|TikTok|Line\//i.test(navigator.userAgent);
 function tak(){const k=slug();const var_=document.querySelector('.aur3d-btn');if(var_&&var_.dataset.k!==k)var_.remove();if(!P[k]||document.querySelector('.aur3d-btn'))return;
