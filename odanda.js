@@ -70,6 +70,21 @@ function geo(list,tw,th){const P=[],N=[],T=[],I=[];th=th||tw;
    [[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0],W,D],[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-1,0],W,D]];
   for(const[a,b,c,d,n,fw,fh]of F){const s=P.length/3;for(const v of[a,b,c,d])P.push(...tr(v));const nn=tn(n);for(let q=0;q<4;q++)N.push(...nn);const uw=fw/tw,uh=fh/th;T.push(0,uh,uw,uh,uw,0,0,0);I.push(s,s+1,s+2,s,s+2,s+3)}}
  return{P,N,T,I}}
+function geoYuv(list,tw){const P=[],N=[],T=[],I=[],n=10;
+ for(const[bx,by,bz,W,H,D,,rx,rad]of list){const hw=W/200,hh=H/200,hd=D/200,rr=Math.min((rad||0)/100,hw,hh,hd),cx=bx/100,cy=(by+H/2)/100,cz=bz/100;
+  const ra=(rx||0)*Math.PI/180,co=Math.cos(ra),si=Math.sin(ra),rot=v=>[v[0],v[1]*co-v[2]*si,v[1]*si+v[2]*co];
+  const ix=hw-rr,iy=hh-rr,iz=hd-rr,cl=(v,m)=>Math.max(-m,Math.min(m,v));
+  const F=[[2,0,1,1],[2,0,1,-1],[0,2,1,1],[0,2,1,-1],[1,0,2,1],[1,0,2,-1]];
+  for(const[ax,ua,va,sg]of F){const s0=P.length/3,ext=[hw,hh,hd];
+   for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const v=[0,0,0];v[ax]=sg*ext[ax];v[ua]=(i/n*2-1)*ext[ua]*(ax===2?sg:ax===0?-sg:1);v[va]=(j/n*2-1)*ext[va]*(ax===1?-sg:1);
+    const c=[cl(v[0],ix),cl(v[1],iy),cl(v[2],iz)],d=[v[0]-c[0],v[1]-c[1],v[2]-c[2]],L=Math.hypot(...d)||1,nn=d.map(q=>q/L);
+    const q=rr>0?[c[0]+nn[0]*rr,c[1]+nn[1]*rr,c[2]+nn[2]*rr]:v,pr=rot(q),nr=rot(rr>0?nn:[ax===0?sg:0,ax===1?sg:0,ax===2?sg:0]);
+    P.push(cx+pr[0],cy+pr[1],cz+pr[2]);N.push(...nr);T.push(i/n*ext[ua]*200/tw,j/n*ext[va]*200/tw)}
+   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=s0+j*(n+1)+i,b=a+1,c=a+n+1,d=c+1;I.push(a,b,d,a,d,c)}}}
+ // yüz yönleri: üçgen sarımını normale göre düzelt
+ for(let t=0;t<I.length;t+=3){const[a,b,c]=[I[t],I[t+1],I[t+2]].map(k=>[P[k*3],P[k*3+1],P[k*3+2]]),u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],
+  cr=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],k=I[t]*3;if(cr[0]*N[k]+cr[1]*N[k+1]+cr[2]*N[k+2]<0){const x=I[t+1];I[t+1]=I[t+2];I[t+2]=x}}
+ return{P,N,T,I}}
 function tuglaTex(){const n=128,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='rgb(214,228,230)';x.fillRect(0,0,n,n);
  x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=7;x.strokeRect(3,3,n-6,n-6);x.strokeStyle='rgba(150,175,180,.5)';x.lineWidth=2;
  for(let i=0;i<6;i++){x.beginPath();x.moveTo(12,20+i*17);x.bezierCurveTo(45,8+i*17,80,34+i*17,116,18+i*17);x.stroke()}return c}
@@ -92,10 +107,13 @@ const MAT={c:{pbrMetallicRoughness:{baseColorFactor:[.85,.95,.93,.28],metallicFa
  mermer:{tex:mermerTex,t:62,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.2}},
  ahsap:{pbrMetallicRoughness:{baseColorFactor:[.55,.36,.2,1],metallicFactor:0,roughnessFactor:.7}},
  serit:{tex:seritTex,t:20,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.6}},
+ rovena:{pbrMetallicRoughness:{baseColorFactor:[.33,.048,.03,1],metallicFactor:0,roughnessFactor:1}},
+ koyuAhsap:{pbrMetallicRoughness:{baseColorFactor:[.04,.025,.018,1],metallicFactor:0,roughnessFactor:.6}},
  kadife:{pbrMetallicRoughness:{baseColorFactor:[.45,.12,.07,1],metallicFactor:0,roughnessFactor:.85}},
  isik:{pbrMetallicRoughness:{baseColorFactor:[1,.85,.6,1],metallicFactor:0,roughnessFactor:1},emissiveFactor:[1,.72,.4]}};
 const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
-async function glb(o){const k=(o.desen==='renkli'?8:4),tile=(o.tile||2.5)*k,tileH=(o.tileH||o.tile||2.5)*k;
+const KOK=((document.currentScript||{}).src||'https://baranb.github.io/aurelya-evinde-gor/odanda.js').replace(/[^/]*$/,'');
+async function glb(o){if(o.dosya)return KOK+o.dosya;const k=(o.desen==='renkli'?8:4),tile=(o.tile||2.5)*k,tileH=(o.tileH||o.tile||2.5)*k;
  const keys=[...new Set(o.parca.map(p=>p[6]))];const acc=[],views=[],chunks=[];let off=0;
  const add=(buf)=>{views.push({buffer:0,byteOffset:off,byteLength:buf.byteLength});chunks.push(buf);const pad=(4-buf.byteLength%4)%4;if(pad)chunks.push(new ArrayBuffer(pad));off+=buf.byteLength+pad;return views.length-1};
  const prims=[],mats=[],images=[],textures=[];const addTex=async c=>{images.push({bufferView:add(await png(c)),mimeType:'image/png'});textures.push({source:images.length-1,sampler:0});return textures.length-1};
@@ -103,7 +121,7 @@ async function glb(o){const k=(o.desen==='renkli'?8:4),tile=(o.tile||2.5)*k,tile
   if(key==='m'||key.startsWith('m:')){g=geo(parts,tile,tileH);const t=tex(key==='m'?o:Object.assign({},o,{renk:key.slice(2)}));const a=await addTex(t[0]),b=await addTex(t[1]),c=await addTex(t[2]);
    mat={name:'mozaik'+(key==='m'?'':'-'+key.slice(2)),pbrMetallicRoughness:{baseColorTexture:{index:a},metallicRoughnessTexture:{index:c},metallicFactor:0,roughnessFactor:1},normalTexture:{index:b}}}
   else if(key==='kumas'){g=geo(parts,100);const r=o.kumas||[236,233,226];mat={name:'kumas',pbrMetallicRoughness:{baseColorFactor:[...r.map(lin),1],metallicFactor:0,roughnessFactor:1}}}
-  else{const M=MAT[key];g=geo(parts,M.t||100);mat=JSON.parse(JSON.stringify(Object.assign({},M,{tex:undefined,t:undefined})));mat.name=key;if(M.tex)mat.pbrMetallicRoughness.baseColorTexture={index:await addTex(M.tex())}}
+  else{const M=MAT[key];g=(parts.some(p=>p[8])?geoYuv:geo)(parts,M.t||100);mat=JSON.parse(JSON.stringify(Object.assign({},M,{tex:undefined,t:undefined})));mat.name=key;if(M.tex)mat.pbrMetallicRoughness.baseColorTexture={index:await addTex(M.tex())}}
   mats.push(mat);let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<g.P.length;i+=3)for(let q=0;q<3;q++){mn[q]=Math.min(mn[q],g.P[i+q]);mx[q]=Math.max(mx[q],g.P[i+q])}
   const a0=acc.length;acc.push({bufferView:add(new Uint16Array(g.I).buffer),componentType:5123,count:g.I.length,type:'SCALAR'},{bufferView:add(new Float32Array(g.P).buffer),componentType:5126,count:g.P.length/3,type:'VEC3',min:mn,max:mx},
    {bufferView:add(new Float32Array(g.N).buffer),componentType:5126,count:g.N.length/3,type:'VEC3'},{bufferView:add(new Float32Array(g.T).buffer),componentType:5126,count:g.T.length/2,type:'VEC2'});
@@ -132,6 +150,9 @@ ekle('pura-dresuar','Pura Beyaz Seramik Karo Dresuar','100 \u00d7 50 \u00d7 100 
 ekle('pura-dresuar-1','Pura Siyah Seramik Karo Dresuar','100 \u00d7 50 \u00d7 100 cm',[[0,92,0,100,8,50,'m'],[0,0,0,40,92,40,'m']],'siyah',{tile:10});
 ekle('caissa','Caissa Ah\u015fap Yan Sehpa','38 \u00d7 38 \u00d7 50 cm',[[0,0,0,38,50,38,'serit']],'beyaz');
 ekle('cotta','Cotta Bordo Seramik Orta Sehpa','120 \u00d7 90 \u00d7 37,5 cm',[[0,0,0,120,37.5,90,'m']],'bordo',{tile:20,tileH:10});
+
+// Rovena kadife berjer: hazır model dosyası (76 × 84 × 74 cm)
+ekle('rovena','Rovena Kadife Berjer','76 × 84 × 74 cm',[],'beyaz',{dosya:'rovena.glb'});
 
 // Yeni setler (27 Ara 2026)
 const renkli=(k,g,d,y,x,r)=>[[x,0,0,g,y,d,'m:'+r]];
@@ -162,7 +183,7 @@ function ac(k){const o=P[k];const ov=document.createElement('div');ov.className=
  ov.querySelector('b').textContent=o.ad;ov.querySelector('span').textContent='\u00d6l\u00e7\u00fcler: '+o.olcu;const mv=ov.querySelector('model-viewer');mv.alt=o.ad+' 3D modeli';
  const kapat=()=>{ov.remove();document.documentElement.style.overflow=''};ov.querySelector('.aur3d-x').onclick=kapat;ov.onclick=e=>{if(e.target===ov)kapat()};
  document.body.appendChild(ov);document.documentElement.style.overflow='hidden';
- let url='';const yukle=m=>mvYukle().then(()=>glb(o.set?Object.assign({},o,{parca:duzen(o,m)}):o)).then(u=>{if(url)URL.revokeObjectURL(url);url=u;mv.src=u}).catch(()=>{});
+ let url='';const yukle=m=>mvYukle().then(()=>glb(o.set?Object.assign({},o,{parca:duzen(o,m)}):o)).then(u=>{if(url&&url.startsWith('blob:'))URL.revokeObjectURL(url);url=u;mv.src=u}).catch(()=>{});
  if(o.set){const dz=document.createElement('div');dz.className='aur3d-dz';const sec=[['birlesik','Birleşik'],['ayrik','Ayrık']].concat(o.parca.map((p,i)=>[i,(String(p[4]).replace('.',','))+' cm tek']));
   dz.innerHTML=sec.map((x,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i===0)+'">'+x[1]+'</button>').join('');
   dz.onclick=e=>{const b=e.target.closest('button');if(!b)return;dz.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));yukle(sec[+b.dataset.i][0])};
