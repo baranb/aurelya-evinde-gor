@@ -108,6 +108,7 @@ const MAT={c:{pbrMetallicRoughness:{baseColorFactor:[.85,.95,.93,.28],metallicFa
  ahsap:{pbrMetallicRoughness:{baseColorFactor:[.55,.36,.2,1],metallicFactor:0,roughnessFactor:.7}},
  serit:{tex:seritTex,t:20,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.6}},
  rovena:{pbrMetallicRoughness:{baseColorFactor:[.33,.048,.03,1],metallicFactor:0,roughnessFactor:1}},
+ ceviz:{pbrMetallicRoughness:{baseColorFactor:[.21,.105,.05,1],metallicFactor:0,roughnessFactor:.55}},
  koyuAhsap:{pbrMetallicRoughness:{baseColorFactor:[.04,.025,.018,1],metallicFactor:0,roughnessFactor:.6}},
  kadife:{pbrMetallicRoughness:{baseColorFactor:[.45,.12,.07,1],metallicFactor:0,roughnessFactor:.85}},
  isik:{pbrMetallicRoughness:{baseColorFactor:[1,.85,.6,1],metallicFactor:0,roughnessFactor:1},emissiveFactor:[1,.72,.4]}};
@@ -153,6 +154,9 @@ ekle('cotta','Cotta Bordo Seramik Orta Sehpa','120 \u00d7 90 \u00d7 37,5 cm',[[0
 
 // Rovena kadife berjer: hazır model dosyası (76 × 84 × 74 cm)
 ekle('rovena','Rovena Kadife Berjer','76 × 84 × 74 cm',[],'beyaz',{dosya:'rovena.glb'});
+
+// Siena: ceviz çerçeve, önde ve arkada 3 × 3 cam tuğla, içi amber ışıklı: hazır model dosyası
+ekle('siena','Siena Cam Tuğla ve Ahşap Yan Sehpa','62 × 36 × 64 cm',[],'beyaz',{dosya:'siena.glb'});
 
 // Yeni setler (27 Ara 2026)
 const renkli=(k,g,d,y,x,r)=>[[x,0,0,g,y,d,'m:'+r]];
