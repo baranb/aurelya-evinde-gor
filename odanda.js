@@ -242,7 +242,7 @@ function ktFiyat(){const S=KT_SEKIL[KT.sekil];
 const ktTL=n=>n.toLocaleString('tr-TR')+' \u20ba';
 function ktOzet(){const S=KT_SEKIL[KT.sekil];
  if(S.cam)return S.ad+' \u00b7 '+(KT.G*19)+' \u00d7 '+(KT.D*19)+' \u00d7 '+(KT.Y*19+(KT.ust==='yok'?0:3))+' cm \u00b7 \u00fcst: '+({ceviz:'ceviz',cam:'cam',yok:'yok'})[KT.ust]+(KT.isik?' \u00b7 \u0131\u015f\u0131kl\u0131':'');
- const v=n=>String(n).replace('.',',');return S.ad+' \u00b7 '+v(KT.G)+' \u00d7 '+v(KT.D)+' \u00d7 '+v(KT.Y)+' cm \u00b7 '+String(KT.tile).replace('.',',')+'\u00d7'+String(KT.tile).replace('.',',')+' cm mozaik \u00b7 '+KT_RENK[KT.renk]+(['dama','serit','karisik'].includes(KT.desen)?' + '+KT_RENK[KT.renk2]:'')+' \u00b7 '+({duz:'d\u00fcz',dama:'damal\u0131',serit:'\u00e7izgili',karisik:'kar\u0131\u015f\u0131k',renkli:'renkli'})[KT.desen]+' \u00b7 derz '+KT.derz}
+ const v=n=>String(n).replace('.',',');return S.ad+' \u00b7 '+v(KT.G)+' \u00d7 '+v(KT.D)+' \u00d7 '+v(KT.Y)+' cm \u00b7 '+String(KT.tile).replace('.',',')+'\u00d7'+String(KT.tile).replace('.',',')+' cm mozaik \u00b7 '+KT_RENK[KT.renk]+(['dama','serit','karisik'].includes(KT.desen)?' + '+KT_RENK[KT.renk2]:'')+(KT.desen!=='duz'?' \u00b7 '+({duz:'d\u00fcz',dama:'damal\u0131',serit:'\u00e7izgili',karisik:'kar\u0131\u015f\u0131k',renkli:'renkli'})[KT.desen]:'')+' \u00b7 derz '+KT.derz}
 function ktUrun(o,k){let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const q of o.parca){const[x,y,z,g,h,d]=q;mn=[Math.min(mn[0],x-g/2),Math.min(mn[1],y),Math.min(mn[2],z-d/2)];mx=[Math.max(mx[0],x+g/2),Math.max(mx[1],y+h),Math.max(mx[2],z+d/2)]}
  const G0=mx[0]-mn[0],Y0=mx[1]-mn[1],D0=mx[2]-mn[2],r1=v=>Math.round(v*10)/10;
  KT_SEKIL.urun={tile0:o.tile||2.5,ad:'Bu \u00fcr\u00fcn: '+o.ad.replace(/^Aurelya /,''),g:r1(G0),d:r1(D0),y:r1(Y0),f:(G,D,Y)=>o.parca.map(q=>{const a=q.slice();a[0]=q[0]*G/G0;a[3]=q[3]*G/G0;a[1]=q[1]*Y/Y0;a[4]=q[4]*Y/Y0;a[2]=q[2]*D/D0;a[5]=q[5]*D/D0;return a})};
@@ -254,7 +254,7 @@ function ktCiz(ov){const mv=ov.querySelector('model-viewer'),S=KT_SEKIL[KT.sekil
  const f=ktFiyat();ov.querySelector('.kt-fiyat').textContent=KT_FIYAT?ktTL(f.fiyat):'';ov.querySelector('.kt-ozet').textContent=ktOzet();
  clearTimeout(ktT);ktT=setTimeout(()=>{mvYukle().then(()=>glb({ad:'Aurelya tasar\u0131m',parca:ktParca(),renk:KT.renk,renk2:KT.renk2,desen:KT.desen,derz:KT.derz,tile:KT.tile,tileH:KT.sekil==='urun'?KT.tileH||undefined:undefined,kumas:KT.kumas})).then(u=>{if(ktUrl)URL.revokeObjectURL(ktUrl);ktUrl=u;mv.src=u}).catch(()=>{})},180)}
 function ktPanel(ov){const S=KT_SEKIL[KT.sekil],el=ov.querySelector('.kt-panel'),cam=!!S.cam;
- ov.querySelectorAll('.kt-tab').forEach((b,i)=>{b.setAttribute('aria-pressed',i===KT.adim);b.style.display=(cam&&i===2)?'none':'';if(i===3)b.textContent=cam?'4 \u00dcst / \u0131\u015f\u0131k':'4 Desen'});
+ ov.querySelectorAll('.kt-tab').forEach((b,i)=>{b.setAttribute('aria-pressed',i===KT.adim);b.style.display=(cam&&i===2)||(!cam&&i===3)?'none':'';b.textContent=[['1 \u015eekil','2 \u00d6l\u00e7\u00fc','3 Renk','','4 G\u00f6nder'],['1 \u015eekil','2 \u00d6l\u00e7\u00fc','','3 \u00dcst / \u0131\u015f\u0131k','4 G\u00f6nder']][cam?1:0][i]});
  const cip=(ad,val,sec,lbl)=>'<button type="button" class="kt-cip" data-k="'+ad+'" data-v="'+val+'" aria-pressed="'+(sec)+'">'+lbl+'</button>';
  const say=(k,lbl,min,max,step,unit)=>'<div class="kt-say"><span>'+lbl+'</span><button type="button" data-s="'+k+'" data-d="-1">\u2212</button><b>'+String(KT[k]).replace('.',',')+unit+'</b><button type="button" data-s="'+k+'" data-d="1">+</button></div>';
  let h='';
@@ -274,13 +274,13 @@ function ktAc(){if(document.querySelector('.kt-ov'))return;const ov=document.cre
   '<div class="kt-alt-bar"><span class="kt-ozet"></span><b class="kt-fiyat"></b></div><div class="kt-tabs">'+['1 \u015eekil','2 \u00d6l\u00e7\u00fc','3 Renk','4 Desen','5 G\u00f6nder'].map((t,i)=>'<button type="button" class="kt-tab" data-a="'+i+'">'+t+'</button>').join('')+'</div><div class="kt-panel"></div></div>';
  const kapat=()=>{ov.remove();document.documentElement.style.overflow='';if(location.hash==='#kendin-tasarla')history.replaceState(null,'',location.pathname+location.search)};
  ov.querySelector('.aur3d-x').onclick=kapat;ov.onclick=e=>{if(e.target===ov)kapat()};
- ov.querySelector('.kt-tabs').onclick=e=>{const b=e.target.closest('.kt-tab');if(!b)return;KT.adim=+b.dataset.a;ktPanel(ov)};
+ ov.querySelector('.kt-tabs').onclick=e=>{const b=e.target.closest('.kt-tab');if(!b)return;KT.adim=+b.dataset.a;if(!KT_SEKIL[KT.sekil].cam&&KT.adim===3)KT.adim=2;ktPanel(ov)};
  ov.querySelector('.kt-panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('kt-gonder')){const f=ktFiyat();window.open('https://wa.me/'+KT_WA+'?text='+encodeURIComponent('Merhaba, Kendin tasarla ile bir \u00fcr\u00fcn tasarlad\u0131m:\n'+ktOzet()+(KT_FIYAT?'\nTahmini fiyat: '+ktTL(f.fiyat):'\nFiyat bilgisi alabilir miyim?')+'\nSayfa: '+location.origin+location.pathname),'_blank');return}
   if(b.classList.contains('kt-sasirt')){const ks=Object.keys(KT_RENK),r=()=>ks[Math.floor(Math.random()*ks.length)];KT.renk=r();do{KT.renk2=r()}while(KT.renk2===KT.renk);KT.desen=['dama','serit','karisik'][Math.floor(Math.random()*3)];KT.derz=['beyaz','gri','antrasit'][Math.floor(Math.random()*3)];ktPanel(ov);ktCiz(ov);return}
   if(b.dataset.s){const k=b.dataset.s,cam=KT_SEKIL[KT.sekil].cam,st=cam?1:5,lim=cam?{G:[1,6],D:[1,4],Y:[1,5]}:{G:[20,200],D:[20,100],Y:[20,100]};KT[k]=Math.min(lim[k][1],Math.max(lim[k][0],cam?KT[k]+st*(+b.dataset.d):(+b.dataset.d>0?Math.floor(KT[k]/5)*5+5:Math.ceil(KT[k]/5)*5-5)));ktPanel(ov);ktCiz(ov);return}
   if(b.dataset.k){const k=b.dataset.k;let v=b.dataset.v;if(k==='tile'||k==='isik')v=+v;KT[k]=v;
-   if(k==='sekil'){const S=KT_SEKIL[v];KT.G=S.g;KT.D=S.d;KT.Y=S.y;KT.adim=1;if(v!=='urun'){KT.tileH=0;KT.kumas=undefined}}
+   if(k==='sekil'){const S=KT_SEKIL[v];KT.G=S.g;KT.D=S.d;KT.Y=S.y;KT.adim=1;if(v!=='urun'){KT.tileH=0;KT.kumas=undefined;KT.desen='duz'}}
    ktPanel(ov);ktCiz(ov)}};
  document.body.appendChild(ov);document.documentElement.style.overflow='hidden';ktPanel(ov);ktCiz(ov)}
 window.aurelyaTasarla=ktAc;
