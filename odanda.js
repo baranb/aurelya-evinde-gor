@@ -293,10 +293,15 @@ const ktCss=`.kt-box{height:min(860px,94vh)}.kt-box model-viewer{min-height:220p
 .kt-alt{display:block;font-size:13px;margin:8px 0 4px}.kt-sws{display:flex;flex-wrap:wrap;gap:6px}.kt-sw{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cfc8bc;cursor:pointer}.kt-sw[aria-pressed=true]{box-shadow:0 0 0 2px #1d1b18}
 .kt-not{font-size:12px;color:#77716a;margin:8px 0 0;line-height:1.45}.kt-gonder{margin-top:12px;width:100%;border:0;border-radius:999px;background:#1f8f4e;color:#fff;padding:14px;font:600 15px/1 inherit;cursor:pointer}
 .kt-btn{width:100%;margin-top:8px;padding:13px 16px;border:1px dashed #1d1b18;background:transparent;color:#1d1b18;border-radius:8px;font:600 13px/1 inherit;letter-spacing:.04em;cursor:pointer}`;
-function ktTak(){const k=slug();if(document.querySelector('.kt-btn'))return;const o=P[k];if(!o||o.dosya&&k!=='siena')return;
- const kat=o.parca.some(p=>p[6]==='gb')||k==='siena'?'cam':o.parca.some(p=>p[6]==='m'||String(p[6]).startsWith('m:'))?'moz':'';if(!kat)return;
- const a=document.querySelector('.aur3d-btn');if(!a)return;const b=document.createElement('button');b.type='button';b.className='kt-btn';b.textContent='\u270e KEND\u0130N TASARLA \u00b7 \u00d6L\u00c7\u00dc VE RENG\u0130N\u0130 SE\u00c7';
- b.onclick=()=>{if(o.dosya){delete KT_SEKIL.urun;KT.sekil='tkolon';const S=KT_SEKIL.tkolon;KT.G=S.g;KT.D=S.d;KT.Y=S.y}else ktUrun(o,k);KT.adim=1;ktAc()};a.insertAdjacentElement('afterend',b)}
+function ktTak(){const k=slug();if(document.querySelector('.kt-btn'))return;const o=P[k];
+ const baslik=((document.querySelector('h1')||{}).textContent||'')+' '+document.title;
+ const camSayfa=/cam\s*tu[\u011fg]la|cam\s*blok/i.test(baslik);
+ let kat='';if(o&&!o.dosya)kat=o.parca.some(p=>p[6]==='gb')?'cam':o.parca.some(p=>p[6]==='m'||String(p[6]).startsWith('m:'))?'moz':'';
+ if(!kat&&(camSayfa||k==='siena'))kat='cam';if(!kat)return;
+ const a=document.querySelector('.aur3d-btn')||document.querySelector('.product-detail-page-buy-box')||(document.querySelector('.add-to-cart')||{}).parentElement;if(!a)return;
+ const b=document.createElement('button');b.type='button';b.className='kt-btn';b.textContent='\u270e KEND\u0130N TASARLA \u00b7 \u00d6L\u00c7\u00dc VE \u00dcST TABLAYI SE\u00c7';
+ if(kat==='moz')b.textContent='\u270e KEND\u0130N TASARLA \u00b7 \u00d6L\u00c7\u00dc VE RENG\u0130N\u0130 SE\u00c7';
+ b.onclick=()=>{if(kat==='cam'){delete KT_SEKIL.urun;const orta=/orta|bar|kahve/i.test(baslik);KT.sekil=orta?'tikili':'tkolon';const S=KT_SEKIL[KT.sekil];KT.G=S.g;KT.D=S.d;KT.Y=S.y;KT.isik=/ayd\u0131nlatma|\u0131\u015f\u0131kl\u0131|\u0131\u015f\u0131k/i.test(baslik)?1:0;KT.ust=/ah\u015fap|ceviz/i.test(baslik)?'ceviz':KT.ust}else ktUrun(o,k);KT.adim=1;ktAc()};a.insertAdjacentElement('afterend',b)}
 
 const st=document.createElement('style');st.textContent=css+ktCss;document.head.appendChild(st);
 const herIki=()=>{tak();ktTak()};herIki();new MutationObserver(()=>{clearTimeout(window.__aur3dT);window.__aur3dT=setTimeout(herIki,250)}).observe(document.body,{childList:true,subtree:true});
