@@ -181,6 +181,7 @@ const css=`.aur3d-btn{width:100%;margin-top:10px;padding:14px 16px;border:1px so
 .aur3d-box model-viewer{flex:1;width:100%;background:radial-gradient(#fff,#ece7de)}
 .aur3d-ar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#1d1b18;color:#fff;border:0;border-radius:999px;padding:14px 22px;font-size:15px;font-weight:600}
 .aur3d-dz{display:flex;flex-wrap:wrap;gap:6px;padding:4px 18px 8px}.aur3d-dz button{border:1px solid #cfc8bc;background:#fff;color:#1d1b18;border-radius:999px;padding:7px 12px;font:500 13px/1 inherit;cursor:pointer}.aur3d-dz button[aria-pressed=true]{background:#1d1b18;color:#fff;border-color:#1d1b18}
+.aur3d-ar2{position:static;transform:none;align-self:center;margin:10px auto 0}
 .aur3d-not{font-size:12px;color:#77716a;text-align:center;padding:8px 14px 12px;margin:0}`;
 function ac(k){const o=P[k];const ov=document.createElement('div');ov.className='aur3d-ov';
  ov.innerHTML='<div class="aur3d-box"><button class="aur3d-x" aria-label="Kapat">\u00d7</button><div class="aur3d-hd"><b></b><span></span></div><model-viewer camera-controls touch-action="pan-y" shadow-intensity="1" shadow-softness=".8" exposure="1.05" environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" auto-rotate auto-rotate-delay="1500" rotation-per-second="12deg"><button slot="ar-button" class="aur3d-ar">\ud83d\udcf1 Odanda g\u00f6r</button></model-viewer><p class="aur3d-not">\u00c7evirmek i\u00e7in s\u00fcr\u00fckle. Telefonda "Odanda g\u00f6r"e bas\u0131p kameray\u0131 yere tutarsan \u00fcr\u00fcn ger\u00e7ek \u00f6l\u00e7\u00fcs\u00fcyle odana yerle\u015fir.</p></div>';
@@ -192,11 +193,20 @@ function ac(k){const o=P[k];const ov=document.createElement('div');ov.className=
   dz.innerHTML=sec.map((x,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i===0)+'">'+x[1]+'</button>').join('');
   dz.onclick=e=>{const b=e.target.closest('button');if(!b)return;dz.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));yukle(sec[+b.dataset.i][0])};
   ov.querySelector('.aur3d-hd').after(dz);ov.querySelector('.aur3d-not').textContent='Birleşik ya da ayrık görünümü seç; bir parçayı ayrı bir yere koymak için o parçayı tek seçip odana yerleştir.'}
- yukle('birlesik')}
+ yukle('birlesik');
+ if(UYG){mv.removeAttribute('ar');const sb=mv.querySelector('[slot=ar-button]');if(sb)sb.remove();mv.addEventListener('load',()=>{if(ov.querySelector('.aur3d-ar2'))return;
+  const b=document.createElement('button');b.type='button';b.className='aur3d-ar aur3d-ar2';b.textContent='\ud83d\udcf1 Odanda g\u00f6r';
+  b.onclick=()=>{const hedef=location.origin+location.pathname+location.search+'#odanda';
+   if(/android/i.test(navigator.userAgent))location.href='intent://'+location.host+location.pathname+location.search+'#odanda#Intent;scheme=https;S.browser_fallback_url='+encodeURIComponent(hedef)+';end';
+   else location.href='x-safari-'+hedef;
+   setTimeout(()=>{ov.querySelector('.aur3d-not').textContent='A\u00e7\u0131lmad\u0131ysa sa\u011f \u00fcstteki \u2022\u2022\u2022 men\u00fcs\u00fcnden "Taray\u0131c\u0131da a\u00e7"\u0131 se\u00e7, sonra 3D G\u00d6R \u00b7 ODANDA G\u00d6R butonuna tekrar bas.'},1500)};
+  mv.after(b);ov.querySelector('.aur3d-not').textContent='Odana yerle\u015ftirmek i\u00e7in "Odanda g\u00f6r"e bas: sayfa telefonunun taray\u0131c\u0131s\u0131nda a\u00e7\u0131l\u0131r.'})}}
+const UYG=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|musical_ly|BytedanceWebview|TikTok|Line\//i.test(navigator.userAgent);
 function tak(){const k=slug();const var_=document.querySelector('.aur3d-btn');if(var_&&var_.dataset.k!==k)var_.remove();if(!P[k]||document.querySelector('.aur3d-btn'))return;
  const box=document.querySelector('.product-detail-page-buy-box')||document.querySelector('.add-to-cart')?.parentElement;if(!box)return;
  const b=document.createElement('button');b.type='button';b.className='aur3d-btn';b.dataset.k=k;b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg>3D G\u00d6R \u00b7 ODANDA G\u00d6R';
- b.onclick=()=>ac(k);box.insertAdjacentElement('afterend',b)}
+ b.onclick=()=>ac(k);box.insertAdjacentElement('afterend',b);
+ if(location.hash==='#odanda'&&!UYG){history.replaceState(null,'',location.pathname+location.search);ac(k)}}
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 tak();new MutationObserver(()=>{clearTimeout(window.__aur3dT);window.__aur3dT=setTimeout(tak,250)}).observe(document.body,{childList:true,subtree:true});
 })();
