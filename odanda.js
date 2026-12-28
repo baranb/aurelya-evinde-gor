@@ -127,7 +127,7 @@ const MAT={c:{pbrMetallicRoughness:{baseColorFactor:[.85,.95,.93,.28],metallicFa
  galv:{pbrMetallicRoughness:{baseColorFactor:[.82,.83,.85,1],metallicFactor:1,roughnessFactor:.32}},
  sm:{pbrMetallicRoughness:{baseColorFactor:[.03,.03,.03,1],metallicFactor:.7,roughnessFactor:.45}},
  mermer:{tex:mermerTex,t:62,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.2}},
- ahsap:{pbrMetallicRoughness:{baseColorFactor:[.55,.36,.2,1],metallicFactor:0,roughnessFactor:.7}},
+ ahsap:{pbrMetallicRoughness:{baseColorFactor:[.40,.24,.12,1],metallicFactor:0,roughnessFactor:.6}},
  serit:{tex:seritTex,t:20,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.6}},
  rovena:{pbrMetallicRoughness:{baseColorFactor:[.33,.048,.03,1],metallicFactor:0,roughnessFactor:1}},
  ceviz:{pbrMetallicRoughness:{baseColorFactor:[.21,.105,.05,1],metallicFactor:0,roughnessFactor:.55}},
@@ -138,7 +138,7 @@ const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
 const KOK=((document.currentScript||{}).src||'https://baranb.github.io/aurelya-evinde-gor/odanda.js').replace(/[^/]*$/,'');
 // cam tugla kutusunu tek tek tuglalara bol (19 cm, aralarinda ince derz boslugu)
 function gbBol(L){const out=[],B=19,gap=.5;for(const q of L){const[x,y,z,g,h,d]=q;
- const nx=Math.max(1,Math.round(g/B)),ny=Math.max(1,Math.round(h/B)),nz=Math.max(1,Math.round(d/B));const sx=g/nx,sy=h/ny,sz=d/nz;
+ const n9=q[9]||[];const nx=n9[0]||Math.max(1,Math.round(g/B)),ny=n9[1]||Math.max(1,Math.round(h/B)),nz=n9[2]||Math.max(1,Math.round(d/B));const sx=g/nx,sy=h/ny,sz=d/nz;
  for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)for(let k=0;k<nz;k++)out.push([x-g/2+sx*(i+.5),y+sy*j+gap/2,z-d/2+sz*(k+.5),sx-gap,sy-gap,sz-gap,'gb'])}return out}
 async function glb(o){if(o.dosya)return KOK+o.dosya;const EXT=new Set();const k=((o.desen==='renkli'||o.desen==='karisik')?8:4),tile=(o.tile||2.5)*k,tileH=(o.tileH||o.tile||2.5)*k;
  const keys=[...new Set(o.parca.map(p=>p[6]))];const acc=[],views=[],chunks=[];let off=0;
@@ -172,6 +172,15 @@ ekle('tita','Tita Galvaniz Yan Sehpa','40 \u00d7 40 \u00d7 40 cm',[[0,0,0,40,40,
 ekle('tita-monolith','Tita Monolith Galvaniz Yan Sehpa','30 \u00d7 30 \u00d7 60 cm',[[0,0,0,30,60,30,'galv']],'beyaz');
 ekle('ferra','Ferra Siyah Metal Yan Sehpa','30 \u00d7 30 \u00d7 70 cm',[[0,69,0,30,1,30,'sm'],[0,0,0,30,1,30,'sm'],[-14.5,1,0,1,68,30,'sm']],'siyah');
 ekle('lucenta-cam-tugla-orta-sehpa','Lucenta Cam Tu\u011fla Orta Sehpa','95 \u00d7 57 \u00d7 46 cm',[[0,38,0,95,8,57,'gb'],[0,0,0,57,38,38,'gb']],'beyaz');
+const vet=(L)=>[[0,38,0,L,8,38,'gb',0,0,[L/19,1,2]],...[-1,1].map(sx=>[sx*(L/2-4),0,0,8,38,19,'gb',0,0,[1,2,1]])];
+ekle('vetria','Vetria Cam Tu\u011fla Orta Sehpa','57 \u00d7 38 \u00d7 46 cm',vet(57),'beyaz');
+ekle('vetria-mini','Vetria Mini Cam Tu\u011fla Yan Sehpa','38 \u00d7 38 \u00d7 46 cm',vet(38),'beyaz');
+ekle('stela','Stela Cam Tu\u011fla Yan Sehpa','27 \u00d7 27 \u00d7 59 cm',[[0,0,0,27,56,27,'gb'],[0,56,0,28,3,28,'ahsap']],'beyaz');
+ekle('pela','Pela Ah\u015fap Tablal\u0131 Cam Tu\u011fla Yan Sehpa','27 \u00d7 27 \u00d7 40 cm',[[0,0,0,27,37,27,'gb',0,0,[2,2,2]],[0,37,0,29,3,29,'ahsap']],'beyaz');
+ekle('gemina','Gemina Cam Tu\u011fla Kaide / Stand','57 \u00d7 38 \u00d7 82 cm',[[0,0,0,57,8,38,'gb',0,0,[3,1,2]],[-14,8,0,19,66,8,'gb',0,0,[1,4,1]],[14,8,0,19,66,8,'gb',0,0,[1,4,1]],[0,74,0,57,8,38,'gb',0,0,[3,1,2]]],'beyaz');
+{const isikli=(G,H,D)=>[[0,H-2,0,G,2,D,'ahsap'],[0,0,0,G,2,D,'ahsap'],[-(G/2-1),2,0,2,H-4,D,'ahsap'],[G/2-1,2,0,2,H-4,D,'ahsap'],[0,2,0,G-4,H-4,8,'gb'],[0,4,-D/2+3,G-8,H-8,1,'isik']];
+ekle('nitena','Nitena Ayd\u0131nlatmal\u0131 Cam Tu\u011fla Yan Sehpa','40 \u00d7 15 \u00d7 40 cm',isikli(40,40,15),'beyaz')}
+ekle('celsia','Celsia Ayd\u0131nlatmal\u0131 Cam Tu\u011fla Sehpa','27 \u00d7 27 \u00d7 70 cm',[[0,0,0,27,8,27,'ahsap'],[0,66,0,27,4,27,'ahsap'],[-12.25,8,0,2.5,58,27,'ahsap'],[12.25,8,0,2.5,58,27,'ahsap'],[0,8,0,22,58,22,'gb',0,0,[1,2,1]],[0,14,0,8,46,8,'isik']],'beyaz');
 {const a=Math.atan2(13.5,37)*180/Math.PI,L=Math.hypot(13.5,37);ekle('wexa-black','Wexa Black Siyah Metal Yan Sehpa \u2013 W Form','54 \u00d7 40 \u00d7 37 cm',[-20.25,-6.75,6.75,20.25].map((x,i)=>[x,18.5-L/2,0,1,L,40,'sm',i%2?-a:a]),'siyah')}
 ekle('litha','Litha Mermer ve Paslanmaz Yan Sehpa','30 \u00d7 30 \u00d7 60 cm',[[0,59.5,0,30,.5,30,'galv'],[14.75,0,0,.5,59.5,30,'galv'],[6.6,0,0,15.8,59.5,2.5,'mermer']],'beyaz');
 ekle('altiora','Altiora Cam \u00dcst Paslanmaz Dresuar','110 \u00d7 40 \u00d7 91 cm',[[0,90,0,110,.8,40,'c'],[-40,0,0,30,90,30,'ayna'],[40,0,0,30,90,30,'ayna']],'beyaz');
