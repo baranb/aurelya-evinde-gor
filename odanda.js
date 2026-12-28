@@ -329,6 +329,7 @@ function ktTak(){const k=slug();if(document.querySelector('.kt-btn'))return;cons
  const a=document.querySelector('.aur3d-btn')||document.querySelector('.product-detail-page-buy-box')||(document.querySelector('.add-to-cart')||{}).parentElement;if(!a)return;
  const b=document.createElement('button');b.type='button';b.className='kt-btn';b.textContent='\u270e KEND\u0130N TASARLA \u00b7 \u00d6L\u00c7\u00dc VE \u00dcST TABLAYI SE\u00c7';
  if(kat==='moz')b.textContent='\u270e KEND\u0130N TASARLA \u00b7 \u00d6L\u00c7\u00dc VE RENG\u0130N\u0130 SE\u00c7';
+ if(kat==='cam'&&/lucenta/i.test(k+' '+baslik))b.textContent='\u270e KEND\u0130N TASARLA \u00b7 \u00d6L\u00c7\u00dcN\u00dc SE\u00c7';
  b.onclick=()=>{if(kat==='cam'){delete KT_SEKIL.urun;const orta=/orta|bar|kahve/i.test(baslik);KT.sekil=/lucenta/i.test(k+' '+baslik)?'lucenta':orta?'tikili':'tkolon';const S=KT_SEKIL[KT.sekil];KT.G=S.g;KT.D=S.d;KT.Y=S.y;KT.isik=/ayd\u0131nlatma|\u0131\u015f\u0131kl\u0131|\u0131\u015f\u0131k/i.test(baslik)?1:0;KT.ust=/ah\u015fap|ceviz/i.test(baslik)?'ceviz':KT.ust}else ktUrun(o,k);KT.adim=1;ktAc()};a.insertAdjacentElement('afterend',b)}
 
 const st=document.createElement('style');st.textContent=css+ktCss;document.head.appendChild(st);
