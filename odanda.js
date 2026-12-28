@@ -171,6 +171,7 @@ ekle('specula','Specula Ayna Paslanmaz Orta Sehpa','100 \u00d7 100 \u00d7 30 cm'
 ekle('tita','Tita Galvaniz Yan Sehpa','40 \u00d7 40 \u00d7 40 cm',[[0,0,0,40,40,40,'galv']],'beyaz');
 ekle('tita-monolith','Tita Monolith Galvaniz Yan Sehpa','30 \u00d7 30 \u00d7 60 cm',[[0,0,0,30,60,30,'galv']],'beyaz');
 ekle('ferra','Ferra Siyah Metal Yan Sehpa','30 \u00d7 30 \u00d7 70 cm',[[0,69,0,30,1,30,'sm'],[0,0,0,30,1,30,'sm'],[-14.5,1,0,1,68,30,'sm']],'siyah');
+ekle('lucenta-cam-tugla-orta-sehpa','Lucenta Cam Tu\u011fla Orta Sehpa','95 \u00d7 57 \u00d7 46 cm',[[0,38,0,95,8,57,'gb'],[0,0,0,57,38,38,'gb']],'beyaz');
 {const a=Math.atan2(13.5,37)*180/Math.PI,L=Math.hypot(13.5,37);ekle('wexa-black','Wexa Black Siyah Metal Yan Sehpa \u2013 W Form','54 \u00d7 40 \u00d7 37 cm',[-20.25,-6.75,6.75,20.25].map((x,i)=>[x,18.5-L/2,0,1,L,40,'sm',i%2?-a:a]),'siyah')}
 ekle('litha','Litha Mermer ve Paslanmaz Yan Sehpa','30 \u00d7 30 \u00d7 60 cm',[[0,59.5,0,30,.5,30,'galv'],[14.75,0,0,.5,59.5,30,'galv'],[6.6,0,0,15.8,59.5,2.5,'mermer']],'beyaz');
 ekle('altiora','Altiora Cam \u00dcst Paslanmaz Dresuar','110 \u00d7 40 \u00d7 91 cm',[[0,90,0,110,.8,40,'c'],[-40,0,0,30,90,30,'ayna'],[40,0,0,30,90,30,'ayna']],'beyaz');
