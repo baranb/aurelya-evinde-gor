@@ -208,6 +208,8 @@ const duzen=(o,m)=>{const P0=o.parca;if(m==='ayrik')return P0;
  const yer=[[-w/2-g,-d/2-g],[w/2+g,-d/2-g],[0,d/2+g]];
  s.forEach((i,j)=>{const p=P0[i].slice();p[0]=yer[j][0];p[2]=yer[j][1];out.push(p)});return out};
 const slug=()=>decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,''));
+// iPhone Quick Look ayni dosya adini (model.usdz) onbellekte tutup onceki urunu gosteriyordu: her acilista benzersiz ad ver
+{const sa=HTMLAnchorElement.prototype.setAttribute;HTMLAnchorElement.prototype.setAttribute=function(a,v){if(a==='download'&&v==='model.usdz')v=(slug()||'aurelya')+'-'+Date.now()+'.usdz';return sa.call(this,a,v)}}
 let mvYuk=null;const mvYukle=()=>mvYuk||(mvYuk=new Promise((ok,no)=>{if(customElements.get('model-viewer'))return ok();const sc=document.createElement('script');sc.type='module';sc.src='https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js';sc.onload=()=>customElements.whenDefined('model-viewer').then(ok);sc.onerror=no;document.head.appendChild(sc)}));
 const css=`.aur3d-btn{width:100%;margin-top:10px;padding:14px 16px;border:1px solid #1d1b18;background:#fff;color:#1d1b18;font:600 14px/1 inherit;letter-spacing:.06em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .aur3d-btn:hover{background:#1d1b18;color:#fff}
