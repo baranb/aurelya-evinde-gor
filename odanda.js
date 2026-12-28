@@ -177,7 +177,7 @@ ekle('vetria','Vetria Cam Tu\u011fla Orta Sehpa','57 \u00d7 38 \u00d7 46 cm',vet
 ekle('vetria-mini','Vetria Mini Cam Tu\u011fla Yan Sehpa','38 \u00d7 38 \u00d7 46 cm',vet(38),'beyaz');
 ekle('stela','Stela Cam Tu\u011fla Yan Sehpa','27 \u00d7 27 \u00d7 59 cm',[[0,0,0,27,56,27,'gb'],[0,56,0,28,3,28,'ahsap']],'beyaz');
 ekle('pela','Pela Ah\u015fap Tablal\u0131 Cam Tu\u011fla Yan Sehpa','27 \u00d7 27 \u00d7 40 cm',[[0,0,0,27,37,27,'gb',0,0,[2,2,2]],[0,37,0,29,3,29,'ahsap']],'beyaz');
-ekle('gemina','Gemina Cam Tu\u011fla Kaide / Stand','57 \u00d7 38 \u00d7 82 cm',[[0,0,0,57,8,38,'gb',0,0,[3,1,2]],[-14,8,0,19,66,8,'gb',0,0,[1,4,1]],[14,8,0,19,66,8,'gb',0,0,[1,4,1]],[0,74,0,57,8,38,'gb',0,0,[3,1,2]]],'beyaz');
+ekle('gemina','Gemina Cam Tu\u011fla Kaide / Stand','57 \u00d7 38 \u00d7 82 cm',[[0,0,0,57,8,38,'gb',0,0,[3,1,2]],[-14,8,0,8,66,19,'gb',0,0,[1,4,1]],[14,8,0,8,66,19,'gb',0,0,[1,4,1]],[0,74,0,57,8,38,'gb',0,0,[3,1,2]]],'beyaz');
 {const isikli=(G,H,D)=>[[0,H-2,0,G,2,D,'ahsap'],[0,0,0,G,2,D,'ahsap'],[-(G/2-1),2,0,2,H-4,D,'ahsap'],[G/2-1,2,0,2,H-4,D,'ahsap'],[0,2,0,G-4,H-4,8,'gb'],[0,4,-D/2+3,G-8,H-8,1,'isik']];
 ekle('nitena','Nitena Ayd\u0131nlatmal\u0131 Cam Tu\u011fla Yan Sehpa','40 \u00d7 15 \u00d7 40 cm',isikli(40,40,15),'beyaz')}
 ekle('celsia','Celsia Ayd\u0131nlatmal\u0131 Cam Tu\u011fla Sehpa','27 \u00d7 27 \u00d7 70 cm',[[0,0,0,27,8,27,'ahsap'],[0,66,0,27,4,27,'ahsap'],[-12.25,8,0,2.5,58,27,'ahsap'],[12.25,8,0,2.5,58,27,'ahsap'],[0,8,0,22,58,22,'gb',0,0,[1,2,1]],[0,14,0,8,46,8,'isik']],'beyaz');
