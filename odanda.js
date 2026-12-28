@@ -172,7 +172,7 @@ ekle('tita','Tita Galvaniz Yan Sehpa','40 \u00d7 40 \u00d7 40 cm',[[0,0,0,40,40,
 ekle('tita-monolith','Tita Monolith Galvaniz Yan Sehpa','30 \u00d7 30 \u00d7 60 cm',[[0,0,0,30,60,30,'galv']],'beyaz');
 ekle('ferra','Ferra Siyah Metal Yan Sehpa','30 \u00d7 30 \u00d7 70 cm',[[0,69,0,30,1,30,'sm'],[0,0,0,30,1,30,'sm'],[-14.5,1,0,1,68,30,'sm']],'siyah');
 ekle('lucenta-cam-tugla-orta-sehpa','Lucenta Cam Tu\u011fla Orta Sehpa','95 \u00d7 57 \u00d7 46 cm',[[0,38,0,95,8,57,'gb'],[0,0,0,57,38,38,'gb']],'beyaz');
-const vet=(L)=>[[0,38,0,L,8,38,'gb',0,0,[L/19,1,2]],...[-1,1].map(sx=>[sx*(L/4),0,0,19,38,8,'gb',0,0,[1,2,1]])];
+const vet=(L)=>[[0,38,0,L,8,38,'gb',0,0,[L/19,1,2]],...[-1,1].map(sx=>[sx*(L/4),0,0,8,38,19,'gb',0,0,[1,2,1]])];
 ekle('vetria','Vetria Cam Tu\u011fla Orta Sehpa','57 \u00d7 38 \u00d7 46 cm',vet(57),'beyaz');
 ekle('vetria-mini','Vetria Mini Cam Tu\u011fla Yan Sehpa','38 \u00d7 38 \u00d7 46 cm',vet(38),'beyaz');
 ekle('stela','Stela Cam Tu\u011fla Yan Sehpa','27 \u00d7 27 \u00d7 59 cm',[[0,0,0,27,56,27,'gb'],[0,56,0,28,3,28,'ahsap']],'beyaz');
