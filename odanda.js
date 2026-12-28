@@ -98,9 +98,18 @@ function geoYuv(list,tw){const P=[],N=[],T=[],I=[],n=10;
  for(let t=0;t<I.length;t+=3){const[a,b,c]=[I[t],I[t+1],I[t+2]].map(k=>[P[k*3],P[k*3+1],P[k*3+2]]),u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],
   cr=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],k=I[t]*3;if(cr[0]*N[k]+cr[1]*N[k+1]+cr[2]*N[k+2]<0){const x=I[t+1];I[t+1]=I[t+2];I[t+2]=x}}
  return{P,N,T,I}}
-function tuglaTex(){const n=128,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='rgb(214,228,230)';x.fillRect(0,0,n,n);
- x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=7;x.strokeRect(3,3,n-6,n-6);x.strokeStyle='rgba(150,175,180,.5)';x.lineWidth=2;
- for(let i=0;i<6;i++){x.beginPath();x.moveTo(12,20+i*17);x.bezierCurveTo(45,8+i*17,80,34+i*17,116,18+i*17);x.stroke()}return c}
+function tuglaTex(){const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
+ x.fillStyle='rgba(236,246,243,.30)';x.fillRect(0,0,n,n);
+ let g=x.createRadialGradient(n/2,n/2,n*.18,n/2,n/2,n*.72);g.addColorStop(0,'rgba(240,250,247,0)');g.addColorStop(.75,'rgba(150,196,184,.35)');g.addColorStop(1,'rgba(128,182,168,.7)');x.fillStyle=g;x.fillRect(0,0,n,n);
+ x.lineWidth=18;x.strokeStyle='rgba(150,200,186,.55)';x.strokeRect(9,9,n-18,n-18);
+ x.lineWidth=3;x.strokeStyle='rgba(255,255,255,.95)';x.strokeRect(19,19,n-38,n-38);
+ x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.7)';x.strokeRect(2,2,n-4,n-4);
+ x.save();x.beginPath();x.rect(22,22,n-44,n-44);x.clip();
+ for(let i=0;i<13;i++){const px=24+i*16.5;x.beginPath();x.moveTo(px,0);for(let y=0;y<=n;y+=6)x.lineTo(px+Math.sin(y/15+i*.8)*5,y);
+  x.strokeStyle=i%2?'rgba(255,255,255,.55)':'rgba(110,160,148,.28)';x.lineWidth=i%2?2:3.5;x.stroke()}
+ x.restore();
+ g=x.createLinearGradient(0,0,n*.7,n*.7);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(.28,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,n,n);
+ return c}
 function seritTex(){const n=128,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
  for(let i=0;i<4;i++){x.fillStyle=i%2?'rgb(78,50,30)':'rgb(200,164,112)';x.fillRect(i*32,0,32,n)}x.globalAlpha=.12;x.strokeStyle='#000';for(let i=0;i<40;i++){x.beginPath();const px=(i*37)%n;x.moveTo(px,0);x.lineTo(px+3,n);x.stroke()}return c}
 function mermerTex(){const n=512,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');let s=11;const R=()=>(s=(s*9301+49297)%233280)/233280;
@@ -112,7 +121,7 @@ function mermerTex(){const n=512,c=document.createElement('canvas');c.width=c.he
  for(let i=0;i<14;i++)vein(R()*n,R()*n,.2+R()*.2,.6,12+R()*20|0);
  x.filter='none';return c}
 const MAT={c:{pbrMetallicRoughness:{baseColorFactor:[.85,.95,.93,.28],metallicFactor:0,roughnessFactor:.05},alphaMode:'BLEND',doubleSided:true},
- gb:{tex:tuglaTex,t:19,pbrMetallicRoughness:{baseColorFactor:[1,1,1,.6],metallicFactor:0,roughnessFactor:.12},alphaMode:'BLEND',doubleSided:true},
+ gb:{tex:tuglaTex,t:19,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:.06},alphaMode:'BLEND',doubleSided:true,ext:{KHR_materials_transmission:{transmissionFactor:.88},KHR_materials_ior:{ior:1.5},KHR_materials_volume:{thicknessFactor:2,attenuationDistance:70,attenuationColor:[.86,.97,.94]}}},
  ayna:{pbrMetallicRoughness:{baseColorFactor:[.97,.97,.98,1],metallicFactor:1,roughnessFactor:.04}},
  satin:{pbrMetallicRoughness:{baseColorFactor:[.8,.81,.83,1],metallicFactor:1,roughnessFactor:.42}},
  galv:{pbrMetallicRoughness:{baseColorFactor:[.82,.83,.85,1],metallicFactor:1,roughnessFactor:.32}},
@@ -127,7 +136,11 @@ const MAT={c:{pbrMetallicRoughness:{baseColorFactor:[.85,.95,.93,.28],metallicFa
  isik:{pbrMetallicRoughness:{baseColorFactor:[1,.85,.6,1],metallicFactor:0,roughnessFactor:1},emissiveFactor:[1,.72,.4]}};
 const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
 const KOK=((document.currentScript||{}).src||'https://baranb.github.io/aurelya-evinde-gor/odanda.js').replace(/[^/]*$/,'');
-async function glb(o){if(o.dosya)return KOK+o.dosya;const k=((o.desen==='renkli'||o.desen==='karisik')?8:4),tile=(o.tile||2.5)*k,tileH=(o.tileH||o.tile||2.5)*k;
+// cam tugla kutusunu tek tek tuglalara bol (19 cm, aralarinda ince derz boslugu)
+function gbBol(L){const out=[],B=19,gap=.5;for(const q of L){const[x,y,z,g,h,d]=q;
+ const nx=Math.max(1,Math.round(g/B)),ny=Math.max(1,Math.round(h/B)),nz=Math.max(1,Math.round(d/B));const sx=g/nx,sy=h/ny,sz=d/nz;
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)for(let k=0;k<nz;k++)out.push([x-g/2+sx*(i+.5),y+sy*j+gap/2,z-d/2+sz*(k+.5),sx-gap,sy-gap,sz-gap,'gb'])}return out}
+async function glb(o){if(o.dosya)return KOK+o.dosya;const EXT=new Set();const k=((o.desen==='renkli'||o.desen==='karisik')?8:4),tile=(o.tile||2.5)*k,tileH=(o.tileH||o.tile||2.5)*k;
  const keys=[...new Set(o.parca.map(p=>p[6]))];const acc=[],views=[],chunks=[];let off=0;
  const add=(buf)=>{views.push({buffer:0,byteOffset:off,byteLength:buf.byteLength});chunks.push(buf);const pad=(4-buf.byteLength%4)%4;if(pad)chunks.push(new ArrayBuffer(pad));off+=buf.byteLength+pad;return views.length-1};
  const prims=[],mats=[],images=[],textures=[];const addTex=async c=>{images.push({bufferView:add(await png(c)),mimeType:'image/png'});textures.push({source:images.length-1,sampler:0});return textures.length-1};
@@ -135,7 +148,7 @@ async function glb(o){if(o.dosya)return KOK+o.dosya;const k=((o.desen==='renkli'
   if(key==='m'||key.startsWith('m:')){g=geo(parts,tile,tileH);const t=tex(key==='m'?o:Object.assign({},o,{renk:key.slice(2)}));const a=await addTex(t[0]),b=await addTex(t[1]),c=await addTex(t[2]);
    mat={name:'mozaik'+(key==='m'?'':'-'+key.slice(2)),pbrMetallicRoughness:{baseColorTexture:{index:a},metallicRoughnessTexture:{index:c},metallicFactor:0,roughnessFactor:1},normalTexture:{index:b}}}
   else if(key==='kumas'){g=geo(parts,100);const r=o.kumas||[236,233,226];mat={name:'kumas',pbrMetallicRoughness:{baseColorFactor:[...r.map(lin),1],metallicFactor:0,roughnessFactor:1}}}
-  else{const M=MAT[key];g=(parts.some(p=>p[8])?geoYuv:geo)(parts,M.t||100);mat=JSON.parse(JSON.stringify(Object.assign({},M,{tex:undefined,t:undefined})));mat.name=key;if(M.tex)mat.pbrMetallicRoughness.baseColorTexture={index:await addTex(M.tex())}}
+  else{const M=MAT[key];const pp=key==='gb'?gbBol(parts):parts;g=(pp.some(p=>p[8])?geoYuv:geo)(pp,M.t||100);mat=JSON.parse(JSON.stringify(Object.assign({},M,{tex:undefined,t:undefined,ext:undefined})));if(M.ext){mat.extensions=M.ext;Object.keys(M.ext).forEach(e=>EXT.add(e))}mat.name=key;if(M.tex)mat.pbrMetallicRoughness.baseColorTexture={index:await addTex(M.tex())}}
   mats.push(mat);let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<g.P.length;i+=3)for(let q=0;q<3;q++){mn[q]=Math.min(mn[q],g.P[i+q]);mx[q]=Math.max(mx[q],g.P[i+q])}
   const a0=acc.length;acc.push({bufferView:add(new Uint16Array(g.I).buffer),componentType:5123,count:g.I.length,type:'SCALAR'},{bufferView:add(new Float32Array(g.P).buffer),componentType:5126,count:g.P.length/3,type:'VEC3',min:mn,max:mx},
    {bufferView:add(new Float32Array(g.N).buffer),componentType:5126,count:g.N.length/3,type:'VEC3'},{bufferView:add(new Float32Array(g.T).buffer),componentType:5126,count:g.T.length/2,type:'VEC2'});
@@ -143,6 +156,7 @@ async function glb(o){if(o.dosya)return KOK+o.dosya;const k=((o.desen==='renkli'
  const j={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,name:o.ad}],meshes:[{primitives:prims}],materials:mats,
   samplers:[{magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497}],accessors:acc,bufferViews:views,buffers:[{byteLength:off}]};
  if(images.length){j.images=images;j.textures=textures}
+ if(EXT.size)j.extensionsUsed=[...EXT];
  let js=new TextEncoder().encode(JSON.stringify(j));const jp=(4-js.length%4)%4;js=new Uint8Array([...js,...Array(jp).fill(32)]);
  const bin=new Uint8Array(off);let p=0;for(const c of chunks){bin.set(new Uint8Array(c),p);p+=c.byteLength}
  const total=28+js.length+bin.length,out=new Uint8Array(total),dv=new DataView(out.buffer);
@@ -236,11 +250,13 @@ const KT_SEKIL={
  c:{ad:'C sehpa',g:45,d:35,y:55,f:(G,D,Y,t)=>[[0,Y-t,0,G,t,D,'m'],[0,0,0,G,t,D,'m'],[-(G-t)/2,t,0,t,Y-2*t,D,'m']]},
  dresuar:{ad:'Dresuar',g:91,d:44,y:91,f:(G,D,Y,t)=>{const lg=Math.max(t*2,Math.round(G*.165/t)*t),ld=Math.max(t*2,Math.round(D*.57/t)*t),x=Math.round(G*.126*10)/10;return[[-x,0,0,lg,Y-t,ld,'m'],[x,0,0,lg,Y-t,ld,'m'],[0,Y-t,0,G,t,D,'m']]}},
  tkolon:{ad:'Cam tu\u011fla yan sehpa',cam:1,g:2,d:2,y:2},
- tikili:{ad:'Cam tu\u011fla orta sehpa',cam:1,g:4,d:2,y:2}};
+ tikili:{ad:'Cam tu\u011fla orta sehpa',cam:1,g:4,d:2,y:2},
+ lucenta:{ad:'Lucenta \u00b7 cam tu\u011fla tablal\u0131 orta sehpa',cam:1,g:5,d:3,y:2,ustYok:1,tabla:8,f:(G,D,Y)=>[[0,Y,0,G,8,D,'gb'],[0,0,0,Math.max(19,G-38),Y,Math.max(19,D-19),'gb']]}};
 const KT={sekil:'kup',tile:2.5,renk:'beyaz',renk2:'siyah',desen:'duz',derz:'beyaz',G:40,D:40,Y:45,ust:'ceviz',isik:0,adim:0};
 function ktParca(){const S=KT_SEKIL[KT.sekil];
  if(!S.cam)return S.f(KT.G,KT.D,KT.Y,5);
  const b=19,G=KT.G*b,D=KT.D*b,Y=KT.Y*b,ust=KT.ust==='yok'?[]:[[0,Y,0,G+4,3,D+4,KT.ust==='cam'?'c':'ceviz']];
+ if(S.f)return S.f(G,D,Y);
  if(KT.sekil==='tkolon')return[[0,0,0,G,Y,D,'gb'],...ust];
  return[[-(G-b)/2,0,0,b,Y,D,'gb'],[(G-b)/2,0,0,b,Y,D,'gb'],...ust]}
 function ktAlan(L){let a=0;for(const p of L){const[x,y,z,g,h,d]=p;let s=2*(g*h+d*h)+g*d;if(y>0)s+=g*d;
@@ -252,6 +268,7 @@ function ktFiyat(){const S=KT_SEKIL[KT.sekil];
  return{fiyat:Math.max(6900,Math.round(c/.2233/100)*100),detay:A.toFixed(2).replace('.',',')+' m\u00b2 mozaik'}}
 const ktTL=n=>n.toLocaleString('tr-TR')+' \u20ba';
 function ktOzet(){const S=KT_SEKIL[KT.sekil];
+ if(S.cam&&S.ustYok)return S.ad+' \u00b7 '+(KT.G*19)+' \u00d7 '+(KT.D*19)+' \u00d7 '+(KT.Y*19+S.tabla)+' cm'+(KT.isik?' \u00b7 \u0131\u015f\u0131kl\u0131':'');
  if(S.cam)return S.ad+' \u00b7 '+(KT.G*19)+' \u00d7 '+(KT.D*19)+' \u00d7 '+(KT.Y*19+(KT.ust==='yok'?0:3))+' cm \u00b7 \u00fcst: '+({ceviz:'ceviz',cam:'cam',yok:'yok'})[KT.ust]+(KT.isik?' \u00b7 \u0131\u015f\u0131kl\u0131':'');
  const v=n=>String(n).replace('.',',');return S.ad+' \u00b7 '+v(KT.G)+' \u00d7 '+v(KT.D)+' \u00d7 '+v(KT.Y)+' cm \u00b7 '+String(KT.tile).replace('.',',')+'\u00d7'+String(KT.tile).replace('.',',')+' cm mozaik \u00b7 '+KT_RENK[KT.renk]+(['dama','serit','karisik'].includes(KT.desen)?' + '+KT_RENK[KT.renk2]:'')+(KT.desen!=='duz'?' \u00b7 '+({duz:'d\u00fcz',dama:'damal\u0131',serit:'\u00e7izgili',karisik:'kar\u0131\u015f\u0131k',renkli:'renkli'})[KT.desen]:'')+' \u00b7 derz '+KT.derz}
 function ktUrun(o,k){let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const q of o.parca){const[x,y,z,g,h,d]=q;mn=[Math.min(mn[0],x-g/2),Math.min(mn[1],y),Math.min(mn[2],z-d/2)];mx=[Math.max(mx[0],x+g/2),Math.max(mx[1],y+h),Math.max(mx[2],z+d/2)]}
@@ -265,7 +282,7 @@ function ktCiz(ov){const mv=ov.querySelector('model-viewer'),S=KT_SEKIL[KT.sekil
  const f=ktFiyat();ov.querySelector('.kt-fiyat').textContent=KT_FIYAT?ktTL(f.fiyat):'';ov.querySelector('.kt-ozet').textContent=ktOzet();
  clearTimeout(ktT);ktT=setTimeout(()=>{mvYukle().then(()=>glb({ad:'Aurelya tasar\u0131m',parca:ktParca(),renk:KT.renk,renk2:KT.renk2,desen:KT.desen,derz:KT.derz,tile:KT.tile,tileH:KT.sekil==='urun'?KT.tileH||undefined:undefined,kumas:KT.kumas})).then(u=>{if(ktUrl)URL.revokeObjectURL(ktUrl);ktUrl=u;mv.src=u}).catch(()=>{})},180)}
 function ktPanel(ov){const S=KT_SEKIL[KT.sekil],el=ov.querySelector('.kt-panel'),cam=!!S.cam;
- ov.querySelectorAll('.kt-tab').forEach((b,i)=>{b.setAttribute('aria-pressed',i===KT.adim);b.style.display=(cam&&i===2)||(!cam&&i===3)?'none':'';b.textContent=[['1 \u015eekil','2 \u00d6l\u00e7\u00fc','3 Renk','','4 G\u00f6nder'],['1 \u015eekil','2 \u00d6l\u00e7\u00fc','','3 \u00dcst / \u0131\u015f\u0131k','4 G\u00f6nder']][cam?1:0][i]});
+ ov.querySelectorAll('.kt-tab').forEach((b,i)=>{b.setAttribute('aria-pressed',i===KT.adim);b.style.display=(cam&&i===2)||(!cam&&i===3)||(S.ustYok&&i===3)?'none':'';b.textContent=[['1 \u015eekil','2 \u00d6l\u00e7\u00fc','3 Renk','','4 G\u00f6nder'],['1 \u015eekil','2 \u00d6l\u00e7\u00fc','','3 \u00dcst / \u0131\u015f\u0131k','4 G\u00f6nder']][cam?1:0][i]});
  const cip=(ad,val,sec,lbl)=>'<button type="button" class="kt-cip" data-k="'+ad+'" data-v="'+val+'" aria-pressed="'+(sec)+'">'+lbl+'</button>';
  const say=(k,lbl,min,max,step,unit)=>'<div class="kt-say"><span>'+lbl+'</span><button type="button" data-s="'+k+'" data-d="-1">\u2212</button><b>'+String(KT[k]).replace('.',',')+unit+'</b><button type="button" data-s="'+k+'" data-d="1">+</button></div>';
  let h='';
@@ -312,7 +329,7 @@ function ktTak(){const k=slug();if(document.querySelector('.kt-btn'))return;cons
  const a=document.querySelector('.aur3d-btn')||document.querySelector('.product-detail-page-buy-box')||(document.querySelector('.add-to-cart')||{}).parentElement;if(!a)return;
  const b=document.createElement('button');b.type='button';b.className='kt-btn';b.textContent='\u270e KEND\u0130N TASARLA \u00b7 \u00d6L\u00c7\u00dc VE \u00dcST TABLAYI SE\u00c7';
  if(kat==='moz')b.textContent='\u270e KEND\u0130N TASARLA \u00b7 \u00d6L\u00c7\u00dc VE RENG\u0130N\u0130 SE\u00c7';
- b.onclick=()=>{if(kat==='cam'){delete KT_SEKIL.urun;const orta=/orta|bar|kahve/i.test(baslik);KT.sekil=orta?'tikili':'tkolon';const S=KT_SEKIL[KT.sekil];KT.G=S.g;KT.D=S.d;KT.Y=S.y;KT.isik=/ayd\u0131nlatma|\u0131\u015f\u0131kl\u0131|\u0131\u015f\u0131k/i.test(baslik)?1:0;KT.ust=/ah\u015fap|ceviz/i.test(baslik)?'ceviz':KT.ust}else ktUrun(o,k);KT.adim=1;ktAc()};a.insertAdjacentElement('afterend',b)}
+ b.onclick=()=>{if(kat==='cam'){delete KT_SEKIL.urun;const orta=/orta|bar|kahve/i.test(baslik);KT.sekil=/lucenta/i.test(k+' '+baslik)?'lucenta':orta?'tikili':'tkolon';const S=KT_SEKIL[KT.sekil];KT.G=S.g;KT.D=S.d;KT.Y=S.y;KT.isik=/ayd\u0131nlatma|\u0131\u015f\u0131kl\u0131|\u0131\u015f\u0131k/i.test(baslik)?1:0;KT.ust=/ah\u015fap|ceviz/i.test(baslik)?'ceviz':KT.ust}else ktUrun(o,k);KT.adim=1;ktAc()};a.insertAdjacentElement('afterend',b)}
 
 const st=document.createElement('style');st.textContent=css+ktCss;document.head.appendChild(st);
 const herIki=()=>{tak();ktTak()};herIki();new MutationObserver(()=>{clearTimeout(window.__aur3dT);window.__aur3dT=setTimeout(herIki,250)}).observe(document.body,{childList:true,subtree:true});
