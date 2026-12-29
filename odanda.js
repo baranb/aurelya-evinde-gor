@@ -19,7 +19,7 @@ const kol=[['luma','Luma Hardal Mozaik Yan Sehpa','hardal'],['tera','Tera Mozaik
  ['velora','Velora Ye\u015fil Mozaik Yan Sehpa','yesil'],['umbra','Umbra Siyah Mozaik Yan Sehpa','siyah'],['rosera','Rosera Pembe Mozaik Yan Sehpa','pembe'],
  ];
 for(const[k,a,r]of kol)ekle(k,a,'26 \u00d7 26 \u00d7 45 cm',kolon(26,26,45),r);
-const minder=(g,d,y,h=6)=>[[0,y-h,0,g+.6,h-2.2,d+.6,'kumas'],[0,y-2.2,0,g-.8,1.2,d-.8,'kumas'],[0,y-1,0,g-3,.7,d-3,'kumas'],[0,y-.3,0,g-6,.3,d-6,'kumas']];
+const minder=(g,d,y,h=6)=>[[0,y-h,0,g+.8,h,d+.8,'kumas',0,2.4]];
 for(const[k,a,r,kr]of[['umbra-sessa','Umbra Sessa Siyah Mozaik Puf','siyah',[22,22,24]],['luma-vessa','Luma Vessa Puf','hardal',[190,140,40]],['velora-sedra','Velora Sedra Puf','yesil',[30,80,50]],['elista-assis','Elista Assis Puf','beyaz',[232,229,220]]])
  ekle(k,a,'26 \u00d7 26 \u00d7 45 cm \u00b7 minderli',[...kolon(26,26,39),...minder(26,26,45)],r,{kumas:kr,tile:4.3});
 for(const[k,a,r]of[['tera-glass','Tera Glass Caml\u0131 Yan Sehpa','tera'],['elista-glass','Elista Glass Caml\u0131 Yan Sehpa','beyaz'],['aurora-glass','Aurora Glass Caml\u0131 Yan Sehpa','kirmizi'],['umbra-glass','Umbra Glass Caml\u0131 Yan Sehpa','siyah'],['velora-glass','Velora Glass Caml\u0131 Yan Sehpa','yesil']])
@@ -98,6 +98,37 @@ function geoYuv(list,tw){const P=[],N=[],T=[],I=[],n=10;
  for(let t=0;t<I.length;t+=3){const[a,b,c]=[I[t],I[t+1],I[t+2]].map(k=>[P[k*3],P[k*3+1],P[k*3+2]]),u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],
   cr=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],k=I[t]*3;if(cr[0]*N[k]+cr[1]*N[k+1]+cr[2]*N[k+2]<0){const x=I[t+1];I[t+1]=I[t+2];I[t+2]=x}}
  return{P,N,T,I}}
+function geoKemer(list,tw){const P=[],N=[],T=[],I=[];
+ for(const[bx,by,bz,W,H,D,,t,R]of list){const a=t/2,c=D/2,b=Math.min(1.6,a*.6),rc=Math.max(.5,R-a),xl=-(W-t)/2,xr=(W-t)/2,yt=H-a;
+  // merkez cizgisi: sol bacak yukari, yay, ust, yay, sag bacak asagi
+  const C=[];const seg=(p0,p1,n)=>{for(let i=0;i<n;i++){const f=i/n;C.push({p:[p0[0]+(p1[0]-p0[0])*f,p0[1]+(p1[1]-p0[1])*f],nr:null})}};
+  const arc=(cx,cy,a0,a1,n)=>{for(let i=0;i<n;i++){const an=a0+(a1-a0)*i/n;C.push({p:[cx+Math.cos(an)*rc,cy+Math.sin(an)*rc],nr:[Math.cos(an),Math.sin(an)]})}};
+  seg([xl,0],[xl,yt-rc],6);arc(xl+rc,yt-rc,Math.PI,Math.PI/2,10);seg([xl+rc,yt],[xr-rc,yt],8);arc(xr-rc,yt-rc,Math.PI/2,0,10);seg([xr,yt-rc],[xr,0],6);C.push({p:[xr,0],nr:null});
+  // normaller (disa dogru)
+  for(let i=0;i<C.length;i++){if(C[i].nr)continue;const p=C[Math.max(0,i-1)].p,q=C[Math.min(C.length-1,i+1)].p,dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1;C[i].nr=[-dy/L,dx/L]}
+  // kesit: yuvarlak koseli dikdortgen (u: normal yonu, v: z)
+  const L=[];const cs=[[a-b,c-b,0],[-(a-b),c-b,Math.PI/2],[-(a-b),-(c-b),Math.PI],[a-b,-(c-b),Math.PI*1.5]];
+  for(const[ox,oz,a0]of cs)for(let k=0;k<=4;k++){const an=a0+k/4*Math.PI/2;L.push([ox+Math.cos(an)*b,oz+Math.sin(an)*b,Math.cos(an),Math.sin(an)])}
+  L.push(L[0]);let per=[0];for(let k=1;k<L.length;k++)per.push(per[k-1]+Math.hypot(L[k][0]-L[k-1][0],L[k][1]-L[k-1][1]));
+  let sl=[0];for(let i=1;i<C.length;i++)sl.push(sl[i-1]+Math.hypot(C[i].p[0]-C[i-1].p[0],C[i].p[1]-C[i-1].p[1]));
+  const s0=P.length/3,m=L.length;
+  for(let i=0;i<C.length;i++){const{p,nr}=C[i];for(let k=0;k<m;k++){const[u,v,nu,nv]=L[k];
+   P.push((bx+p[0]+nr[0]*u)/100,(by+p[1]+nr[1]*u)/100,(bz+v)/100);const nx=nr[0]*nu,ny=nr[1]*nu,nz=nv,l=Math.hypot(nx,ny,nz)||1;N.push(nx/l,ny/l,nz/l);T.push(sl[i]/tw,per[k]/tw)}}
+  for(let i=0;i<C.length-1;i++)for(let k=0;k<m-1;k++){const A=s0+i*m+k,B=A+1,Cc=A+m,Dd=Cc+1;I.push(A,Cc,Dd,A,Dd,B)}
+  // ayak altlari
+  for(const i of[0,C.length-1]){const ci=P.length/3;const{p}=C[i];P.push((bx+p[0])/100,(by)/100,bz/100);N.push(0,-1,0);T.push(0,0);
+   for(let k=0;k<m;k++){const[u,v]=L[k];P.push((bx+p[0]+u)/100,by/100,(bz+v)/100);N.push(0,-1,0);T.push(u/tw,v/tw)}
+   for(let k=0;k<m-1;k++)I.push(ci,ci+1+k,ci+2+k)}}
+ for(let t=0;t<I.length;t+=3){const[a,b,c]=[I[t],I[t+1],I[t+2]].map(k=>[P[k*3],P[k*3+1],P[k*3+2]]),u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],
+  cr=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],k=I[t]*3;if(cr[0]*N[k]+cr[1]*N[k+1]+cr[2]*N[k+2]<0){const x=I[t+1];I[t+1]=I[t+2];I[t+2]=x}}
+ return{P,N,T,I}}
+function bukletTex(){const n=256,h=new Float32Array(n*n);let s=5;const R=()=>(s=(s*9301+49297)%233280)/233280;
+ for(let q=0;q<900;q++){const cx=R()*n,cy=R()*n,r=2.5+R()*3.5,w=1.1+R()*.8;
+  for(let y=-8;y<=8;y++)for(let x=-8;x<=8;x++){const d=Math.abs(Math.hypot(x,y)-r);if(d>w*2)continue;const px=((Math.round(cx+x)%n)+n)%n,py=((Math.round(cy+y)%n)+n)%n;h[py*n+px]+=Math.exp(-d*d/(w*w))}}
+ const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n);
+ for(let y=0;y<n;y++)for(let X=0;X<n;X++){const H=(a,b)=>h[(((b%n)+n)%n)*n+(((a%n)+n)%n)];const dx=(H(X+1,y)-H(X-1,y))*1.6,dy=(H(X,y+1)-H(X,y-1))*1.6,l=Math.hypot(dx,dy,1),k=(y*n+X)*4;
+  im.data[k]=(-dx/l*.5+.5)*255;im.data[k+1]=(-dy/l*.5+.5)*255;im.data[k+2]=(1/l*.5+.5)*255;im.data[k+3]=255}
+ x.putImageData(im,0,0);return c}
 function tuglaTex(){const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
  x.fillStyle='rgba(236,246,243,.30)';x.fillRect(0,0,n,n);
  let g=x.createRadialGradient(n/2,n/2,n*.18,n/2,n/2,n*.72);g.addColorStop(0,'rgba(240,250,247,0)');g.addColorStop(.75,'rgba(150,196,184,.35)');g.addColorStop(1,'rgba(128,182,168,.7)');x.fillStyle=g;x.fillRect(0,0,n,n);
@@ -147,7 +178,9 @@ async function glb(o){if(o.dosya)return KOK+o.dosya;const EXT=new Set();const k=
  for(const key of keys){const parts=o.parca.filter(p=>p[6]===key);let g,mat;
   if(key==='m'||key.startsWith('m:')){g=geo(parts,tile,tileH);const t=tex(key==='m'?o:Object.assign({},o,{renk:key.slice(2)}));const a=await addTex(t[0]),b=await addTex(t[1]),c=await addTex(t[2]);
    mat={name:'mozaik'+(key==='m'?'':'-'+key.slice(2)),pbrMetallicRoughness:{baseColorTexture:{index:a},metallicRoughnessTexture:{index:c},metallicFactor:0,roughnessFactor:1},normalTexture:{index:b}}}
-  else if(key==='kumas'){g=geo(parts,100);const r=o.kumas||[236,233,226];mat={name:'kumas',pbrMetallicRoughness:{baseColorFactor:[...r.map(lin),1],metallicFactor:0,roughnessFactor:1}}}
+  else if(key==='kumas'||key==='kemer'){g=key==='kemer'?geoKemer(parts,7):(parts.some(p=>p[8])?geoYuv:geo)(parts,7);const r=o.kumas||[236,233,226];
+   mat={name:key,pbrMetallicRoughness:{baseColorFactor:[...r.map(lin),1],metallicFactor:0,roughnessFactor:1},normalTexture:{index:await addTex(bukletTex()),scale:.9},
+    extensions:{KHR_materials_sheen:{sheenColorFactor:r.map(v=>Math.min(1,lin(v)*.6+.25)),sheenRoughnessFactor:.6}}};EXT.add('KHR_materials_sheen')}
   else{const M=MAT[key];const pp=key==='gb'?gbBol(parts):parts;g=(pp.some(p=>p[8])?geoYuv:geo)(pp,M.t||100);mat=JSON.parse(JSON.stringify(Object.assign({},M,{tex:undefined,t:undefined,ext:undefined})));if(M.ext){mat.extensions=M.ext;Object.keys(M.ext).forEach(e=>EXT.add(e))}mat.name=key;if(M.tex)mat.pbrMetallicRoughness.baseColorTexture={index:await addTex(M.tex())}}
   mats.push(mat);let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<g.P.length;i+=3)for(let q=0;q<3;q++){mn[q]=Math.min(mn[q],g.P[i+q]);mx[q]=Math.max(mx[q],g.P[i+q])}
   const a0=acc.length;acc.push({bufferView:add(new Uint16Array(g.I).buffer),componentType:5123,count:g.I.length,type:'SCALAR'},{bufferView:add(new Float32Array(g.P).buffer),componentType:5126,count:g.P.length/3,type:'VEC3',min:mn,max:mx},
@@ -192,6 +225,14 @@ ekle('cotta','Cotta Bordo Seramik Orta Sehpa','120 \u00d7 90 \u00d7 37,5 cm',[[0
 // Rovena kadife berjer: haz\u0131r model dosyas\u0131 (76 \u00d7 84 \u00d7 74 cm)
 ekle('rovena','Rovena Kadife Berjer','76 \u00d7 84 \u00d7 74 cm',[],'beyaz',{dosya:'rovena.glb'});
 
+// Kumas kemer puflar (buklet, ici satine celik / ayna)
+const kemer=(W,D,H,ic)=>{const t=6,iw=W-2*t,ih=H-t;return[[0,0,0,W,H,D,'kemer',t,9],
+ ...(ic==='ayna'?[[0,0,D/2-1.2,iw,ih,.4,'ayna'],[0,0,-(D/2-1.2),iw,ih,.4,'ayna']]
+  :[[-(iw/2-.2),0,0,.4,ih,D-3,'satin'],[iw/2-.2,0,0,.4,ih,D-3,'satin'],[0,15,0,iw,.4,D-3,'satin']])]};
+ekle('hylora','Hylora Puf','38 \u00d7 38 \u00d7 45 cm',kemer(38,38,45),'beyaz',{kumas:[196,150,30]});
+ekle('aluna','Aluna Puf','38 \u00d7 38 \u00d7 45 cm',kemer(38,38,45),'beyaz',{kumas:[234,230,220]});
+ekle('svelta','Svelta Siyah Puf','38 \u00d7 38 \u00d7 45 cm',kemer(38,38,45),'beyaz',{kumas:[30,30,32]});
+ekle('aluna-portia','Aluna Portia Buklet ve Aynal\u0131 Uzun Puf','100 \u00d7 38 \u00d7 45 cm',kemer(100,38,45,'ayna'),'beyaz',{kumas:[234,230,220]});
 // Siena: ceviz \u00e7er\u00e7eve, \u00f6nde ve arkada 3 \u00d7 3 cam tu\u011fla, i\u00e7i amber \u0131\u015f\u0131kl\u0131: haz\u0131r model dosyas\u0131
 ekle('siena','Siena Cam Tu\u011fla ve Ah\u015fap Yan Sehpa','62 \u00d7 36 \u00d7 64 cm',[],'beyaz',{dosya:'siena.glb'});
 
