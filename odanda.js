@@ -19,9 +19,9 @@ const kol=[['luma','Luma Hardal Mozaik Yan Sehpa','hardal'],['tera','Tera Mozaik
  ['velora','Velora Ye\u015fil Mozaik Yan Sehpa','yesil'],['umbra','Umbra Siyah Mozaik Yan Sehpa','siyah'],['rosera','Rosera Pembe Mozaik Yan Sehpa','pembe'],
  ];
 for(const[k,a,r]of kol)ekle(k,a,'26 \u00d7 26 \u00d7 45 cm',kolon(26,26,45),r);
-const minder=(g,d,y,h=6)=>[[0,y-h,0,g+.8,h-1.2,d+.8,'kumas',0,2.8,.7]];
+const minder=(g,d,y,h=6,tip='minder')=>[[0,y-h-1.6,0,g+.1,h+.2,d+.1,tip,0,2.2,1.1]];
 for(const[k,a,r,kr]of[['umbra-sessa','Umbra Sessa Siyah Mozaik Puf','siyah',[22,22,24]],['luma-vessa','Luma Vessa Puf','hardal',[190,140,40]],['velora-sedra','Velora Sedra Puf','yesil',[30,80,50]],['elista-assis','Elista Assis Puf','beyaz',[232,229,220]]])
- ekle(k,a,'26 \u00d7 26 \u00d7 45 cm \u00b7 minderli',[...kolon(26,26,39),...minder(26,26,45)],r,{kumas:kr,tile:4.3});
+ ekle(k,a,'26 \u00d7 26 \u00d7 45 cm \u00b7 minderli',[...kolon(26,26,39),...minder(26,26,45,6,k==='luma-vessa'?'minderb':'minder')],r,{kumas:kr,tile:4.3});
 for(const[k,a,r]of[['tera-glass','Tera Glass Caml\u0131 Yan Sehpa','tera'],['elista-glass','Elista Glass Caml\u0131 Yan Sehpa','beyaz'],['aurora-glass','Aurora Glass Caml\u0131 Yan Sehpa','kirmizi'],['umbra-glass','Umbra Glass Caml\u0131 Yan Sehpa','siyah'],['velora-glass','Velora Glass Caml\u0131 Yan Sehpa','yesil']])
  ekle(k,a,'26 \u00d7 26 \u00d7 45 cm \u00b7 cam 40 \u00d7 40 cm',[...kolon(26,26,44),...camUst(40,40,45)],r);
 for(const[k,a,r]of[['velora-cube','Velora Cube Ye\u015fil Mozaik K\u00fcp','yesil'],['solena-cube','Solena Cube Turuncu Mozaik K\u00fcp','turuncu'],['aurora-cube','Aurora Cube K\u0131rm\u0131z\u0131 Mozaik K\u00fcp','kirmizi'],['elista-cube','Elista Cube Beyaz Mozaik K\u00fcp','beyaz']])
@@ -186,6 +186,10 @@ async function glb(o){if(o.dosya)return KOK+o.dosya;const EXT=new Set();const k=
  for(const key of keys){const parts=o.parca.filter(p=>p[6]===key);let g,mat;
   if(key==='m'||key.startsWith('m:')){g=geo(parts,tile,tileH);const t=tex(key==='m'?o:Object.assign({},o,{renk:key.slice(2)}));const a=await addTex(t[0]),b=await addTex(t[1]),c=await addTex(t[2]);
    mat={name:'mozaik'+(key==='m'?'':'-'+key.slice(2)),pbrMetallicRoughness:{baseColorTexture:{index:a},metallicRoughnessTexture:{index:c},metallicFactor:0,roughnessFactor:1},normalTexture:{index:b}}}
+  else if(key==='minder'||key==='minderb'){g=geoYuv(parts,13);const p=parts[0],hw=p[3]/200,hd=p[5]/200,yc=(p[1]+p[4]/2)/100,hh=p[4]/200,cx=p[0]/100,cz=p[2]/100;
+   for(let q=0;q<g.P.length;q+=3){const ty=(g.P[q+1]-yc)/hh;if(ty<=0)continue;const fx=Math.max(0,1-Math.abs((g.P[q]-cx)/hw)**2.5),fz=Math.max(0,1-Math.abs((g.P[q+2]-cz)/hd)**2.5);g.P[q+1]+=p[9]/100*fx*fz*ty*ty}
+   const r=o.kumas||[236,233,226];if(key==='minderb'){const bt=bukletTex(),tn=await addTex(bt[0]),ta=await addTex(bt[1]);mat={name:key,pbrMetallicRoughness:{baseColorFactor:[...r.map(lin),1],baseColorTexture:{index:ta},metallicFactor:0,roughnessFactor:1},normalTexture:{index:tn,scale:1.2},occlusionTexture:{index:ta,strength:.7},extensions:{KHR_materials_sheen:{sheenColorFactor:r.map(v=>Math.min(1,lin(v)*.8+.2)),sheenRoughnessFactor:.7}}}}
+   else mat={name:key,pbrMetallicRoughness:{baseColorFactor:[...r.map(v=>lin(v)*.85),1],metallicFactor:0,roughnessFactor:.75},extensions:{KHR_materials_sheen:{sheenColorFactor:r.map(v=>Math.min(1,lin(v)*1.6+.12)),sheenRoughnessFactor:.35}}};EXT.add('KHR_materials_sheen')}
   else if(key==='kumas'||key==='kemer'){g=key==='kemer'?geoKemer(parts,13):(parts.some(p=>p[8])?geoYuv:geo)(parts,13);const r=o.kumas||[236,233,226];
    if(key==='kumas')for(const p of parts)if(p[9]){const hw=p[3]/200,hd=p[5]/200,yc=(p[1]+p[4]/2)/100,cx=p[0]/100,cz=p[2]/100;for(let q=0;q<g.P.length;q+=3)if(g.P[q+1]>yc){const fx=Math.max(0,1-((g.P[q]-cx)/hw)**2),fz=Math.max(0,1-((g.P[q+2]-cz)/hd)**2);g.P[q+1]+=p[9]/100*fx*fz*Math.min(1,(g.P[q+1]-yc)/(p[4]/200))}}
    const bt=bukletTex(),tn=await addTex(bt[0]),ta=await addTex(bt[1]);
