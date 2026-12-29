@@ -16,7 +16,7 @@ const komodin=(g,d,y,t=3)=>[[0,y-t,0,g,t,d,'m'],[0,0,0,g,t,d,'m'],[-(g-t)/2,t,0,
 const P={};
 const ekle=(k,ad,olcu,parca,renk,opt={})=>P[k]=Object.assign({ad,olcu,parca,renk},opt);
 const kol=[['luma','Luma Hardal Mozaik Yan Sehpa','hardal'],['tera','Tera Mozaik Yan Sehpa','tera'],['elista','Elista Beyaz Mozaik Yan Sehpa','beyaz'],['aurora','Aurora K\u0131rm\u0131z\u0131 Mozaik Yan Sehpa','kirmizi'],
- ['velora','Velora Ye\u015fil Mozaik Yan Sehpa','yesil'],['umbra','Umbra Siyah Mozaik Yan Sehpa','siyah'],['rosera','Rosera Pembe Mozaik Yan Sehpa','pembe'],
+ ['velora','Velora Ye\u015fil Mozaik Yan Sehpa','yesil'],['umbra','Umbra Siyah Mozaik Yan Sehpa','siyah'],['rosera','Rosera Pembe Mozaik Yan Sehpa','pembe'],['mocha','Mocha \u00c7ikolata Kahvesi Mozaik Yan Sehpa','cikolata'],
  ];
 for(const[k,a,r]of kol)ekle(k,a,'26 \u00d7 26 \u00d7 45 cm',kolon(26,26,45),r);
 const minder=(g,d,y,h=6,tip='minder')=>[[0,y-h-1.6,0,g+.1,h+.2,d+.1,tip,0,2.2,1.1]];
