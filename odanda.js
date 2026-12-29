@@ -83,7 +83,7 @@ function geo(list,tw,th){const P=[],N=[],T=[],I=[];th=th||tw;
    [[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0],W,D],[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-1,0],W,D]];
   for(const[a,b,c,d,n,fw,fh]of F){const s=P.length/3;for(const v of[a,b,c,d])P.push(...tr(v));const nn=tn(n);for(let q=0;q<4;q++)N.push(...nn);const uw=fw/tw,uh=fh/th;T.push(0,uh,uw,uh,uw,0,0,0);I.push(s,s+1,s+2,s,s+2,s+3)}}
  return{P,N,T,I}}
-function geoYuv(list,tw){const P=[],N=[],T=[],I=[],n=10;
+function geoYuv(list,tw,n=10){const P=[],N=[],T=[],I=[];
  for(const[bx,by,bz,W,H,D,,rx,rad]of list){const hw=W/200,hh=H/200,hd=D/200,rr=Math.min((rad||0)/100,hw,hh,hd),cx=bx/100,cy=(by+H/2)/100,cz=bz/100;
   const ra=(rx||0)*Math.PI/180,co=Math.cos(ra),si=Math.sin(ra),rot=v=>[v[0],v[1]*co-v[2]*si,v[1]*si+v[2]*co];
   const ix=hw-rr,iy=hh-rr,iz=hd-rr,cl=(v,m)=>Math.max(-m,Math.min(m,v));
@@ -122,6 +122,10 @@ function geoKemer(list,tw){const P=[],N=[],T=[],I=[];
  for(let t=0;t<I.length;t+=3){const[a,b,c]=[I[t],I[t+1],I[t+2]].map(k=>[P[k*3],P[k*3+1],P[k*3+2]]),u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],
   cr=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],k=I[t]*3;if(cr[0]*N[k]+cr[1]*N[k+1]+cr[2]*N[k+2]<0){const x=I[t+1];I[t+1]=I[t+2];I[t+2]=x}}
  return{P,N,T,I}}
+function furTex(){if(furTex.c)return furTex.c;const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n);let s=11;const R=()=>(s=(s*9301+49297)%233280)/233280;
+ for(let i=0;i<n*n;i++){im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=255;im.data[i*4+3]=0}
+ for(let q=0;q<9000;q++){const px=Math.floor(R()*n),py=Math.floor(R()*n),a=Math.floor(80+R()*175),sz=R()<.3?2:1;for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++){const k=(((py+dy)%n)*n+((px+dx)%n))*4,g=Math.floor(215+R()*40);im.data[k]=im.data[k+1]=im.data[k+2]=g;im.data[k+3]=Math.max(im.data[k+3],a)}}
+ x.putImageData(im,0,0);return furTex.c=c}
 function bukletTex(){if(bukletTex.c)return bukletTex.c;const n=512,h=new Float32Array(n*n);let s=5;const R=()=>(s=(s*9301+49297)%233280)/233280;
  for(let q=0;q<5200;q++){const cx=R()*n,cy=R()*n,r=2.2+R()*3.2,w=.9+R()*.9,amp=.6+R()*.8;
   for(let y=-7;y<=7;y++)for(let x=-7;x<=7;x++){const d=Math.abs(Math.hypot(x,y*(.8+R()*.4))-r);if(d>w*2.2)continue;const px=((Math.round(cx+x)%n)+n)%n,py=((Math.round(cy+y)%n)+n)%n;h[py*n+px]+=amp*Math.exp(-d*d/(w*w))}}
@@ -183,6 +187,10 @@ async function glb(o){if(o.dosya)return KOK+o.dosya;const EXT=new Set();const k=
  const keys=[...new Set(o.parca.map(p=>p[6]))];const acc=[],views=[],chunks=[];let off=0;
  const add=(buf)=>{views.push({buffer:0,byteOffset:off,byteLength:buf.byteLength});chunks.push(buf);const pad=(4-buf.byteLength%4)%4;if(pad)chunks.push(new ArrayBuffer(pad));off+=buf.byteLength+pad;return views.length-1};
  const prims=[],mats=[],images=[],textures=[];const addTex=async c=>{images.push({bufferView:add(await png(c)),mimeType:'image/png'});textures.push({source:images.length-1,sampler:0});return textures.length-1};
+ const pushG=(g,mat)=>{mats.push(mat);let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<g.P.length;i+=3)for(let q=0;q<3;q++){mn[q]=Math.min(mn[q],g.P[i+q]);mx[q]=Math.max(mx[q],g.P[i+q])}
+  const a0=acc.length;acc.push({bufferView:add(new Uint16Array(g.I).buffer),componentType:5123,count:g.I.length,type:'SCALAR'},{bufferView:add(new Float32Array(g.P).buffer),componentType:5126,count:g.P.length/3,type:'VEC3',min:mn,max:mx},
+   {bufferView:add(new Float32Array(g.N).buffer),componentType:5126,count:g.N.length/3,type:'VEC3'},{bufferView:add(new Float32Array(g.T).buffer),componentType:5126,count:g.T.length/2,type:'VEC2'});
+  prims.push({attributes:{POSITION:a0+1,NORMAL:a0+2,TEXCOORD_0:a0+3},indices:a0,material:mats.length-1})};
  for(const key of keys){const parts=o.parca.filter(p=>p[6]===key);let g,mat;
   if(key==='m'||key.startsWith('m:')){g=geo(parts,tile,tileH);const t=tex(key==='m'?o:Object.assign({},o,{renk:key.slice(2)}));const a=await addTex(t[0]),b=await addTex(t[1]),c=await addTex(t[2]);
    mat={name:'mozaik'+(key==='m'?'':'-'+key.slice(2)),pbrMetallicRoughness:{baseColorTexture:{index:a},metallicRoughnessTexture:{index:c},metallicFactor:0,roughnessFactor:1},normalTexture:{index:b}}}
@@ -190,16 +198,20 @@ async function glb(o){if(o.dosya)return KOK+o.dosya;const EXT=new Set();const k=
    for(let q=0;q<g.P.length;q+=3){const ty=(g.P[q+1]-yc)/hh;if(ty<=0)continue;const fx=Math.max(0,1-Math.abs((g.P[q]-cx)/hw)**2.5),fz=Math.max(0,1-Math.abs((g.P[q+2]-cz)/hd)**2.5);g.P[q+1]+=p[9]/100*fx*fz*ty*ty}
    const r=o.kumas||[236,233,226];if(key==='minderb'){const bt=bukletTex(),tn=await addTex(bt[0]),ta=await addTex(bt[1]);mat={name:key,pbrMetallicRoughness:{baseColorFactor:[...r.map(lin),1],baseColorTexture:{index:ta},metallicFactor:0,roughnessFactor:1},normalTexture:{index:tn,scale:1.2},occlusionTexture:{index:ta,strength:.7},extensions:{KHR_materials_sheen:{sheenColorFactor:r.map(v=>Math.min(1,lin(v)*.8+.2)),sheenRoughnessFactor:.7}}}}
    else mat={name:key,pbrMetallicRoughness:{baseColorFactor:[...r.map(v=>lin(v)*.85),1],metallicFactor:0,roughnessFactor:.75},extensions:{KHR_materials_sheen:{sheenColorFactor:r.map(v=>Math.min(1,lin(v)*1.6+.12)),sheenRoughnessFactor:.35}}};EXT.add('KHR_materials_sheen')}
+  else if(key==='kurk'){const r=o.kumas||[236,233,226];const hs=(x,y,z)=>{const v=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return v-Math.floor(v)};
+   const mk=()=>{g=geoYuv(parts,9,22);for(let q=0;q<g.P.length;q+=3){const k=hs(Math.round(g.P[q]*300),Math.round(g.P[q+1]*300),Math.round(g.P[q+2]*300)),d=(k*k)*.012;g.P[q]+=g.N[q]*d;g.P[q+1]+=g.N[q+1]*d;g.P[q+2]+=g.N[q+2]*d}return g};
+   g=mk();const bt=bukletTex(),tn=await addTex(bt[0]),ta=await addTex(bt[1]);
+   mat={name:key,pbrMetallicRoughness:{baseColorFactor:[...r.map(v=>lin(v)*.82),1],baseColorTexture:{index:ta},metallicFactor:0,roughnessFactor:1},normalTexture:{index:tn,scale:1.4},occlusionTexture:{index:ta,strength:.8},extensions:{KHR_materials_sheen:{sheenColorFactor:r.map(v=>Math.min(1,lin(v)*.8+.2)),sheenRoughnessFactor:.8}}};EXT.add('KHR_materials_sheen');
+   const ft=furTex(),fi=await addTex(ft);g.shells=[];const L=8;
+   for(let l=1;l<=L;l++){const off=l/L*.022,sg={P:g.P.map((v,i)=>v+g.N[i]*off+(i%3===1?-off*.25:0)),N:g.N.slice(),T:g.T.map(t=>t*1.7),I:g.I.slice()};const sh=.82+.18*l/L;
+    g.shells.push([sg,{name:'kurk'+l,alphaMode:'MASK',alphaCutoff:.18+.72*l/L,doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[...r.map(v=>lin(v)*sh),1],baseColorTexture:{index:fi},metallicFactor:0,roughnessFactor:1},extensions:{KHR_materials_sheen:{sheenColorFactor:r.map(v=>Math.min(1,lin(v)*.8+.2)),sheenRoughnessFactor:.8}}}])}}
   else if(key==='kumas'||key==='kemer'){g=key==='kemer'?geoKemer(parts,13):(parts.some(p=>p[8])?geoYuv:geo)(parts,13);const r=o.kumas||[236,233,226];
    if(key==='kumas')for(const p of parts)if(p[9]){const hw=p[3]/200,hd=p[5]/200,yc=(p[1]+p[4]/2)/100,cx=p[0]/100,cz=p[2]/100;for(let q=0;q<g.P.length;q+=3)if(g.P[q+1]>yc){const fx=Math.max(0,1-((g.P[q]-cx)/hw)**2),fz=Math.max(0,1-((g.P[q+2]-cz)/hd)**2);g.P[q+1]+=p[9]/100*fx*fz*Math.min(1,(g.P[q+1]-yc)/(p[4]/200))}}
    const bt=bukletTex(),tn=await addTex(bt[0]),ta=await addTex(bt[1]);
    mat={name:key,pbrMetallicRoughness:{baseColorFactor:[...r.map(lin),1],baseColorTexture:{index:ta},metallicFactor:0,roughnessFactor:1},normalTexture:{index:tn,scale:.75},occlusionTexture:{index:ta,strength:.5},
     extensions:{KHR_materials_sheen:{sheenColorFactor:r.map(v=>Math.min(1,lin(v)*.6+.25)),sheenRoughnessFactor:.6}}};EXT.add('KHR_materials_sheen')}
   else{const M=MAT[key];const pp=key==='gb'?gbBol(parts):parts;g=(pp.some(p=>p[8])?geoYuv:geo)(pp,M.t||100);mat=JSON.parse(JSON.stringify(Object.assign({},M,{tex:undefined,t:undefined,ext:undefined})));if(M.ext){mat.extensions=M.ext;Object.keys(M.ext).forEach(e=>EXT.add(e))}mat.name=key;if(M.tex){const ti=await addTex(M.tex());if(M.normal){mat.normalTexture={index:ti,scale:.12};delete mat.normal}else mat.pbrMetallicRoughness.baseColorTexture={index:ti}}}
-  mats.push(mat);let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<g.P.length;i+=3)for(let q=0;q<3;q++){mn[q]=Math.min(mn[q],g.P[i+q]);mx[q]=Math.max(mx[q],g.P[i+q])}
-  const a0=acc.length;acc.push({bufferView:add(new Uint16Array(g.I).buffer),componentType:5123,count:g.I.length,type:'SCALAR'},{bufferView:add(new Float32Array(g.P).buffer),componentType:5126,count:g.P.length/3,type:'VEC3',min:mn,max:mx},
-   {bufferView:add(new Float32Array(g.N).buffer),componentType:5126,count:g.N.length/3,type:'VEC3'},{bufferView:add(new Float32Array(g.T).buffer),componentType:5126,count:g.T.length/2,type:'VEC2'});
-  prims.push({attributes:{POSITION:a0+1,NORMAL:a0+2,TEXCOORD_0:a0+3},indices:a0,material:mats.length-1})}
+  pushG(g,mat);if(g.shells)for(const[sg,sm]of g.shells)pushG(sg,sm)}
  const j={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,name:o.ad}],meshes:[{primitives:prims}],materials:mats,
   samplers:[{magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497}],accessors:acc,bufferViews:views,buffers:[{byteLength:off}]};
  if(images.length){j.images=images;j.textures=textures}
@@ -243,6 +255,7 @@ ekle('rovena','Rovena Kadife Berjer','76 \u00d7 84 \u00d7 74 cm',[],'beyaz',{dos
 const kemer=(W,D,H,ic)=>{const t=6,iw=W-2*t,ih=H-t;return[[0,0,0,W,H,D,'kemer',t,9],
  ...(ic==='ayna'?[[0,0,D/2-1.2,iw,ih,.4,'ayna'],[0,0,-(D/2-1.2),iw,ih,.4,'ayna']]
   :[[-(iw/2-.2),0,0,.4,ih,D-3,'celik'],[iw/2-.2,0,0,.4,ih,D-3,'celik'],[0,15,0,iw,.4,D-3,'celik']])]};
+ekle('ciela','Ciela Aynal\u0131 Pelu\u015f Orta Sehpa','100 \u00d7 100 \u00d7 30 cm',[[0,0,42.5,100,30,15,'minderb',0,7,0],[0,0,-42.5,100,30,15,'minderb',0,7,0],[42.5,0,0,15,30,99,'minderb',0,7,0],[-42.5,0,0,15,30,99,'minderb',0,7,0],[0,0,0,71,23,71,'ayna']],'beyaz',{kumas:[236,230,218]});
 ekle('hylora','Hylora Puf','38 \u00d7 38 \u00d7 45 cm',kemer(38,38,45),'beyaz',{kumas:[196,150,30]});
 ekle('aluna','Aluna Puf','38 \u00d7 38 \u00d7 45 cm',kemer(38,38,45),'beyaz',{kumas:[234,230,220]});
 ekle('svelta','Svelta Siyah Puf','38 \u00d7 38 \u00d7 45 cm',kemer(38,38,45),'beyaz',{kumas:[30,30,32]});
