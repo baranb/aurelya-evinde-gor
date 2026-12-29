@@ -211,7 +211,7 @@ async function glb(o){if(o.dosya)return KOK+o.dosya;const EXT=new Set();const k=
  dv.setUint32(20+js.length,bin.length,true);dv.setUint32(24+js.length,0x004E4942,true);out.set(bin,28+js.length);
  return URL.createObjectURL(new Blob([out],{type:'model/gltf-binary'}))}
 
-for(const k of['umbra-sessa','luma-vessa','velora-sedra','elista-assis'])delete P[k];
+
 ekle('avera','Avera Ayna Paslanmaz Yan Sehpa','31,5 \u00d7 31,5 \u00d7 31,5 cm',[[0,0,0,31.5,31.5,31.5,'ayna']],'beyaz');
 ekle('avera-monolith','Avera Monolith Ayna Paslanmaz Yan Sehpa','30 \u00d7 30 \u00d7 60 cm',[[0,0,0,30,60,30,'ayna']],'beyaz');
 ekle('specula','Specula Ayna Paslanmaz Orta Sehpa','100 \u00d7 100 \u00d7 30 cm',[[0,0,0,100,30,100,'ayna']],'beyaz');
