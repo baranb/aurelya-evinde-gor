@@ -4,7 +4,7 @@
 (function(){
 if(window.__aurRenk)return;window.__aurRenk=1;
 const ACIK=(()=>{try{if(/[?&]renkdene/.test(location.search))localStorage.setItem('aurRenk','1');return localStorage.getItem('aurRenk')==='1'}catch(_){return /[?&]renkdene/.test(location.search)}})();
-if(!ACIK)return;
+// herkese açık (1 Ocak 2027)
 const KOK=((document.currentScript||{}).src||'https://baranb.github.io/aurelya-evinde-gor/renkdene.js').replace(/[^/]*$/,'');
 let KESIK=new Set(),ESLE={};fetch(KOK+'kesik/liste.json').then(r=>r.json()).then(a=>{KESIK=new Set(a)}).catch(()=>{});fetch(KOK+'kesik/esle.json').then(r=>r.json()).then(a=>{ESLE=a}).catch(()=>{});
 const slug=()=>decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,''));
