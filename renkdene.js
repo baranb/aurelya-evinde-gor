@@ -39,7 +39,7 @@ function fonSil(img){const W=Math.min(900,img.naturalWidth),H=Math.round(img.nat
  const k=[0,W-1,(H-1)*W,(H-1)*W+W-1].map(p=>[a[p*4],a[p*4+1],a[p*4+2],a[p*4+3]]);
  const sf=k.filter(q=>q[3]<20).length;if(sf>=2){return{c,kirp:kutu(a,W,H),seffaf:true}}
  const fon=k.reduce((s,q)=>[s[0]+q[0]/4,s[1]+q[1]/4,s[2]+q[2]/4],[0,0,0]);const ac=(fon[0]+fon[1]+fon[2])/3;
- const yakin=(p,t)=>Math.abs(a[p]-fon[0])+Math.abs(a[p+1]-fon[1])+Math.abs(a[p+2]-fon[2])<t;
+ const yakin=(p,t)=>{const r=a[p],g=a[p+1],b=a[p+2];const fk=Math.abs(r-fon[0])+Math.abs(g-fon[1])+Math.abs(b-fon[2]);if(fk<t)return true;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);return t<90&&mn>168&&mx-mn<16&&fk<t*2.4};
  if(ac<200||k.some(q=>Math.abs(q[0]-fon[0])+Math.abs(q[1]-fon[1])+Math.abs(q[2]-fon[2])>40))return{c,kirp:[0,0,W,H],seffaf:false};
  const ziy=new Uint8Array(W*H),yig=[0,W-1,(H-1)*W,W*H-1];
  while(yig.length){const p=yig.pop();if(ziy[p])continue;ziy[p]=1;if(!yakin(p*4,48))continue;a[p*4+3]=0;const px=p%W,py=(p/W)|0;
@@ -66,7 +66,7 @@ function oner(oda,urunler){if(!oda.length)return null;const ana=hsl(oda[0].rgb);
   if(fark>150&&h[1]>.2&&ana[1]>.12)p+=.35;
   const koyu=h[2]<ana[2];const neden=uyum?'odandaki renklerle uyumlu':h[1]<.15?(koyu?'açık duvarın önünde net, şık bir kontrast':'koyu alanını ferahlatır'):(koyu?'duvarının önünde belirgin, şık durur':'mekânı aydınlatır, yumuşak bir geçiş sağlar');
   liste.push({i,p,ad:u.ad||('Renk '+(i+1)),neden})});
- if(!liste.length)return null;liste.sort((x,y)=>y.p-x.p);const s=liste.slice(0,2);
+ if(!liste.length)return null;liste.sort((x,y)=>y.p-x.p);const s=liste.slice(0,2);if(s[1]&&s[1].neden===s[0].neden)s[1].neden=s[1].neden==='odandaki renklerle uyumlu'?'mekâna sıcak ve canlı bir vurgu katar':'farklı ama yine uyumlu bir alternatif';
  const metin=s.length===1?s[0].ad+' çok yakışır: '+s[0].neden+'.':'Odana en çok şu iki renk yakışır: '+s[0].ad+' ('+s[0].neden+') ya da '+s[1].ad+' ('+s[1].neden+'). İkisinden birini seçebilirsin.';
  return{ids:s.map(x=>x.i),metin}}
 // ---------- arayüz ----------
@@ -139,9 +139,9 @@ function ac(){const R=renkler();if(!R.length)return;
   // sayfadaki varyant seçicide aynı adlı seçeneğe bas
   for(const p of ad){const el=[...document.querySelectorAll('button,a,label,li,div,span')].find(x=>x.children.length<3&&x.offsetParent&&(x.innerText||'').trim().toLowerCase()===p.trim().toLowerCase()&&!x.closest('.aurr-ov'));if(el)el.click()}};
 }
-function tak(){if(document.querySelector('.aurr-btn')&&document.querySelector('.aurr-btn').dataset.k===slug())return;document.querySelectorAll('.aurr-btn').forEach(b=>b.remove());
+function tak(){const v=document.querySelector('.aurr-btn');const hedef=document.querySelector('.kt-btn')||document.querySelector('.aur3d-btn');if(v&&v.dataset.k===slug()&&(!hedef||v.previousElementSibling===hedef))return;document.querySelectorAll('.aurr-btn').forEach(b=>b.remove());
  if(!document.getElementById('__NEXT_DATA__')&&!document.querySelector('h1'))return;
- const yer=document.querySelector('.kt-btn')||document.querySelector('.aur3d-btn')||[...document.querySelectorAll('button')].find(b=>/sepete ekle/i.test(b.innerText||''));if(!yer)return;
+ let yer=document.querySelector('.kt-btn')||document.querySelector('.aur3d-btn');if(!yer){const se=[...document.querySelectorAll('button')].find(b=>/sepete ekle/i.test(b.innerText||''));if(!se)return;yer=se.parentElement;while(yer.parentElement&&getComputedStyle(yer.parentElement).display.includes('flex')&&getComputedStyle(yer.parentElement).flexDirection.startsWith('row'))yer=yer.parentElement}
  if(!renkler().length)return;const b=document.createElement('button');b.type='button';b.className='aurr-btn';b.dataset.k=slug();b.textContent='🎨 ODANDA RENK DENE · FOTOĞRAFINI YÜKLE';b.onclick=ac;yer.insertAdjacentElement('afterend',b)}
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 tak();new MutationObserver(()=>{clearTimeout(window.__aurRT);window.__aurRT=setTimeout(tak,300)}).observe(document.body,{childList:true,subtree:true});
