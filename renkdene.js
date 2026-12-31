@@ -5,6 +5,8 @@
 if(window.__aurRenk)return;window.__aurRenk=1;
 const ACIK=(()=>{try{if(/[?&]renkdene/.test(location.search))localStorage.setItem('aurRenk','1');return localStorage.getItem('aurRenk')==='1'}catch(_){return /[?&]renkdene/.test(location.search)}})();
 if(!ACIK)return;
+const KOK=((document.currentScript||{}).src||'https://baranb.github.io/aurelya-evinde-gor/renkdene.js').replace(/[^/]*$/,'');
+let KESIK=new Set();fetch(KOK+'kesik/liste.json').then(r=>r.json()).then(a=>{KESIK=new Set(a)}).catch(()=>{});
 const slug=()=>decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,''));
 
 // ---------- ürün ve renk verisi ----------
@@ -24,7 +26,7 @@ function renkler(){const p=urunBul();const out=[];
    const id=im[0]&&(im[0].imageId||im[0].id);if(!id)continue;
    const vv=(v.variantValues||v.variantValueIds||[]).map(x=>deger[x.variantValueId||x.id||x]).filter(Boolean);
    const ad=vv.map(x=>x.ad).join(' / ')||v.name||'';const anahtar=ad||id;if(goruldu.has(anahtar))continue;goruldu.add(anahtar);
-   out.push({ad,kod:(vv.find(x=>x.kod)||{}).kod,img:imgUrl(id),alt:im.slice(1,4).map(x=>imgUrl(x.imageId||x.id))})}}
+   out.push({ad,id,kod:(vv.find(x=>x.kod)||{}).kod,img:imgUrl(id),alt:im.slice(1,4).map(x=>imgUrl(x.imageId||x.id))})}}
  if(!out.length){const g=[...document.images].map(i=>i.currentSrc||i.src).filter(s=>/cdn\.myikas\.com\/images\/[0-9a-f-]{36}\/[0-9a-f-]{36}\//.test(s));
   const tek=[...new Set(g.map(s=>s.replace(/\/\d+\/([^/]+)$/,'/1080/$1')))];const ana=tek.find(s=>/photoroom/i.test(s))||tek[0];
   if(ana)out.push({ad:(document.querySelector('h1')||{}).innerText||'',img:ana,alt:tek.filter(s=>s!==ana).slice(0,3)})}
@@ -102,7 +104,7 @@ function ornekOda(renk){const W=1600,H=1200,c=document.createElement('canvas');c
  x.strokeStyle='rgba(60,35,15,.18)';x.lineWidth=2;for(let i=-20;i<40;i++){x.beginPath();x.moveTo(W/2+(i*90-W/2)*.55,zy);x.lineTo(W/2+(i*90-W/2)*1.6,H);x.stroke()}
  for(let j=0;j<6;j++){const y=zy+(H-zy)*Math.pow(j/6,1.6);x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke()}
  return c}
-function ac(){const R=renkler();if(!R.length)return;
+function ac(){const R=renkler();if(!R.length)return;R.forEach(r=>{if(r.id&&KESIK.has(r.id)){r.img=KOK+'kesik/'+r.id+'.webp';r.kesik=1}});
  const ov=document.createElement('div');ov.className='aurr-ov';
  ov.innerHTML='<div class="aurr-box"><button class="aurr-x" aria-label="Kapat">×</button><div class="aurr-hd"><b>Odanda renk dene</b><span>Fotoğrafını yükle, ürünü yerine sürükle, renkleri dene.</span></div>'+
  '<div class="aurr-sah"><canvas></canvas><div class="aurr-bos"><label>📷 Odanın fotoğrafını yükle<input type="file" accept="image/*" hidden></label><p>🔒 Güvenliğin için: fotoğrafın sitemize yüklenmez, saklanmaz ve kimseyle paylaşılmaz. Yalnızca sana fikir vermesi için kendi cihazında işlenir; pencereyi kapatınca silinir (KVKK).</p><p style="margin-top:6px;color:#1d1b18;font-weight:600">Fotoğraf çekmek istemiyor musun? Duvar rengini seç:</p><div class="aurr-duv">'+DUVAR.map((d,i)=>'<button type="button" data-d="'+i+'" title="'+d[0]+'" style="background:'+d[1]+'"></button>').join('')+'</div></div></div>'+
@@ -114,7 +116,7 @@ function ac(){const R=renkler();if(!R.length)return;
  const boy=ov.querySelector('input[type=range]'),sw=ov.querySelector('.aurr-sw'),onerK=ov.querySelector('.aurr-oner');
  let oda=null,secili=0,urun=[],poz={x:.5,y:.72},odaPal=[],ayna=false,olcek=null,olcMod=0,olcP=[];
  const OLC=urunOlcu();const olcBar=ov.querySelector('.aurr-olcbar');
- sw.innerHTML=R.map((r,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i===0)+'"><img alt="" src="'+(r.img||'').replace('/1080/','/360/')+'">'+(r.ad||'Renk '+(i+1))+'</button>').join('');
+ sw.innerHTML=R.map((r,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i===0)+'"><img alt="" src="'+(r.kesik?r.img:(r.img||'').replace('/1080/','/360/'))+'">'+(r.ad||'Renk '+(i+1))+'</button>').join('');
  // ürün görsellerini hazırla
  R.forEach((r,i)=>{urun[i]=null;yukle(r.img).then(im=>{const f=fonSil(im);urun[i]=f;const pp=palet(f.c,3,f.seffaf);r.rgb=hexRgb(r.kod)||(pp.find(q=>{const h=hsl(q.rgb);return h[2]<.97})||pp[0]||{}).rgb;ciz();onerGuncelle()}).catch(()=>{})});
  const olc=()=>{const r=sah.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d};
