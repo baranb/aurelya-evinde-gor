@@ -6,7 +6,7 @@ if(window.__aurRenk)return;window.__aurRenk=1;
 const ACIK=(()=>{try{if(/[?&]renkdene/.test(location.search))localStorage.setItem('aurRenk','1');return localStorage.getItem('aurRenk')==='1'}catch(_){return /[?&]renkdene/.test(location.search)}})();
 if(!ACIK)return;
 const KOK=((document.currentScript||{}).src||'https://baranb.github.io/aurelya-evinde-gor/renkdene.js').replace(/[^/]*$/,'');
-let KESIK=new Set();fetch(KOK+'kesik/liste.json').then(r=>r.json()).then(a=>{KESIK=new Set(a)}).catch(()=>{});
+let KESIK=new Set(),ESLE={};fetch(KOK+'kesik/liste.json').then(r=>r.json()).then(a=>{KESIK=new Set(a)}).catch(()=>{});fetch(KOK+'kesik/esle.json').then(r=>r.json()).then(a=>{ESLE=a}).catch(()=>{});
 const slug=()=>decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,''));
 
 // ---------- ürün ve renk verisi ----------
@@ -104,7 +104,7 @@ function ornekOda(renk){const W=1600,H=1200,c=document.createElement('canvas');c
  x.strokeStyle='rgba(60,35,15,.18)';x.lineWidth=2;for(let i=-20;i<40;i++){x.beginPath();x.moveTo(W/2+(i*90-W/2)*.55,zy);x.lineTo(W/2+(i*90-W/2)*1.6,H);x.stroke()}
  for(let j=0;j<6;j++){const y=zy+(H-zy)*Math.pow(j/6,1.6);x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke()}
  return c}
-function ac(){const R=renkler();if(!R.length)return;R.forEach(r=>{if(r.id&&KESIK.has(r.id)){r.img=KOK+'kesik/'+r.id+'.webp';r.kesik=1}});
+function ac(){const R=renkler();if(!R.length)return;R.forEach(r=>{if(r.id&&KESIK.has(r.id)){r.img=KOK+'kesik/'+r.id+'.webp';r.kesik=1}else if(r.id&&ESLE[r.id])r.img=imgUrl(ESLE[r.id])});
  const ov=document.createElement('div');ov.className='aurr-ov';
  ov.innerHTML='<div class="aurr-box"><button class="aurr-x" aria-label="Kapat">×</button><div class="aurr-hd"><b>Odanda renk dene</b><span>Fotoğrafını yükle, ürünü yerine sürükle, renkleri dene.</span></div>'+
  '<div class="aurr-sah"><canvas></canvas><div class="aurr-bos"><label>📷 Odanın fotoğrafını yükle<input type="file" accept="image/*" hidden></label><p>🔒 Güvenliğin için: fotoğrafın sitemize yüklenmez, saklanmaz ve kimseyle paylaşılmaz. Yalnızca sana fikir vermesi için kendi cihazında işlenir; pencereyi kapatınca silinir (KVKK).</p><p style="margin-top:6px;color:#1d1b18;font-weight:600">Fotoğraf çekmek istemiyor musun? Duvar rengini seç:</p><div class="aurr-duv">'+DUVAR.map((d,i)=>'<button type="button" data-d="'+i+'" title="'+d[0]+'" style="background:'+d[1]+'"></button>').join('')+'</div></div></div>'+
@@ -152,7 +152,7 @@ function ac(){const R=renkler();if(!R.length)return;R.forEach(r=>{if(r.id&&KESIK
 function tak(){const v=document.querySelector('.aurr-btn');const hedef=document.querySelector('.kt-btn')||document.querySelector('.aur3d-btn');if(v&&v.dataset.k===slug()&&(!hedef||v.previousElementSibling===hedef))return;document.querySelectorAll('.aurr-btn').forEach(b=>b.remove());
  if(!document.getElementById('__NEXT_DATA__')&&!document.querySelector('h1'))return;
  let yer=document.querySelector('.kt-btn')||document.querySelector('.aur3d-btn');if(!yer){const se=[...document.querySelectorAll('button')].find(b=>/sepete ekle/i.test(b.innerText||''));if(!se)return;yer=se.parentElement;while(yer.parentElement&&getComputedStyle(yer.parentElement).display.includes('flex')&&getComputedStyle(yer.parentElement).flexDirection.startsWith('row'))yer=yer.parentElement}
- if(!renkler().length)return;const b=document.createElement('button');b.type='button';b.className='aurr-btn';b.dataset.k=slug();b.textContent='🎨 ODANDA RENK DENE · FOTOĞRAFINI YÜKLE';b.onclick=ac;yer.insertAdjacentElement('afterend',b)}
+ const pu=urunBul();if(!pu||!pu.metaData||pu.metaData.slug!==slug())return;if(!renkler().length)return;const b=document.createElement('button');b.type='button';b.className='aurr-btn';b.dataset.k=slug();b.textContent='🎨 ODANDA RENK DENE · FOTOĞRAFINI YÜKLE';b.onclick=ac;yer.insertAdjacentElement('afterend',b)}
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 tak();new MutationObserver(()=>{clearTimeout(window.__aurRT);window.__aurRT=setTimeout(tak,300)}).observe(document.body,{childList:true,subtree:true});
 })();
