@@ -59,16 +59,16 @@ function palet(src,n,maske){const W=64,H=Math.max(1,Math.round(src.height*64/src
 const hsl=([r,g,b])=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]};
 const hexRgb=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');return m?[0,2,4].map(i=>parseInt(m[1].substr(i,2),16)):null};
 // oda paletine göre her rengi puanla: ana tonla (duvar/zemin) çok aynı olmasın, odadaki bir vurgu tonuyla uyumlu olsun
-function oner(oda,urunler){if(!oda.length)return null;const ana=hsl(oda[0].rgb);let enIyi=null;
- urunler.forEach((u,i)=>{if(!u.rgb)return;const h=hsl(u.rgb);let p=0;
+function oner(oda,urunler){if(!oda.length)return null;const ana=hsl(oda[0].rgb);const liste=[];
+ urunler.forEach((u,i)=>{if(!u.rgb)return;const h=hsl(u.rgb);let p=0,uyum=false;
   const fark=Math.min(Math.abs(h[0]-ana[0]),360-Math.abs(h[0]-ana[0]));p+=Math.abs(h[2]-ana[2])*2.2;if(h[1]<.15&&ana[1]<.15)p-=.3;
-  for(const r of oda.slice(1,5)){const q=hsl(r.rgb);if(q[1]<.12)continue;const f=Math.min(Math.abs(h[0]-q[0]),360-Math.abs(h[0]-q[0]));if(f<30&&h[1]>.12)p+=.8*Math.min(1,r.pay*4)}
+  for(const r of oda.slice(1,5)){const q=hsl(r.rgb);if(q[1]<.12)continue;const f=Math.min(Math.abs(h[0]-q[0]),360-Math.abs(h[0]-q[0]));if(f<30&&h[1]>.12){p+=.8*Math.min(1,r.pay*4);uyum=true}}
   if(fark>150&&h[1]>.2&&ana[1]>.12)p+=.35;
-  if(!enIyi||p>enIyi.p)enIyi={i,p,h,ana}});
- if(!enIyi)return null;const u=urunler[enIyi.i];const koyu=enIyi.h[2]<enIyi.ana[2];
- const neden=enIyi.h[1]<.15?(koyu?'açık tonlu duvarınızın önünde net bir kontrast yaratır':'koyu tonlu alanınızı ferahlatır'):(koyu?'odanızdaki tonlarla uyumlu, alanın önünde belirgin durur':'odanızın renkleriyle uyumlu, mekânı aydınlatır');
- return{i:enIyi.i,metin:(u.ad?u.ad+': ':'')+neden}}
-
+  const koyu=h[2]<ana[2];const neden=uyum?'odandaki renklerle uyumlu':h[1]<.15?(koyu?'açık duvarın önünde net, şık bir kontrast':'koyu alanını ferahlatır'):(koyu?'duvarının önünde belirgin, şık durur':'mekânı aydınlatır, yumuşak bir geçiş sağlar');
+  liste.push({i,p,ad:u.ad||('Renk '+(i+1)),neden})});
+ if(!liste.length)return null;liste.sort((x,y)=>y.p-x.p);const s=liste.slice(0,2);
+ const metin=s.length===1?s[0].ad+' çok yakışır: '+s[0].neden+'.':'Odana en çok şu iki renk yakışır: '+s[0].ad+' ('+s[0].neden+') ya da '+s[1].ad+' ('+s[1].neden+'). İkisinden birini seçebilirsin.';
+ return{ids:s.map(x=>x.i),metin}}
 // ---------- arayüz ----------
 const css=`.aurr-btn{width:100%;margin-top:10px;padding:14px 16px;border:1px dashed #1d1b18;background:#fff;color:#1d1b18;font:600 14px/1 inherit;letter-spacing:.06em;cursor:pointer}
 .aurr-btn:hover{background:#1d1b18;color:#fff}
@@ -120,8 +120,8 @@ function ac(){const R=renkler();if(!R.length)return;
   cx.drawImage(oda,x0,y0,w,h);const u=urun[secili];if(!u)return;const k=u.kirp,uw=w*boy.value/100,uh=uw*k[3]/k[2],ux=x0+poz.x*w-uw/2,uy=y0+poz.y*h-uh;
   if(u.seffaf){cx.save();cx.globalAlpha=.28;cx.filter='blur('+Math.max(2,uw/40)+'px)';cx.fillStyle='#000';cx.beginPath();cx.ellipse(ux+uw/2,uy+uh-uh*.01,uw*.48,Math.max(3,uh*.035),0,0,Math.PI*2);cx.fill();cx.restore()}
   cx.drawImage(u.c,k[0],k[1],k[2],k[3],ux,uy,uw,uh)}
- function onerGuncelle(){if(!odaPal.length||R.some((r,i)=>urun[i]===undefined))return;const o=oner(odaPal,R);if(!o)return;onerK.style.display='block';onerK.textContent='✨ Önerimiz · '+o.metin;
-  sw.querySelectorAll('button').forEach(b=>b.classList.toggle('aurr-onerilen',+b.dataset.i===o.i))}
+ function onerGuncelle(){if(!odaPal.length||R.some((r,i)=>urun[i]===undefined))return;const o=oner(odaPal,R);if(!o)return;onerK.style.display='block';onerK.textContent='✨ Renk önerimiz · '+o.metin;
+  sw.querySelectorAll('button').forEach(b=>b.classList.toggle('aurr-onerilen',o.ids.includes(+b.dataset.i)))}
  const fotoAl=f=>{if(!f)return;const u=URL.createObjectURL(f);yukle(u).then(im=>{oda=im;bos.style.display='none';odaPal=palet(im,5,false);ciz();onerGuncelle()})};
  inp.onchange=()=>fotoAl(inp.files[0]);bos.querySelector('.aurr-duv').onclick=e=>{const b=e.target.closest('button');if(!b)return;oda=ornekOda(DUVAR[+b.dataset.d][1]);bos.style.display='none';odaPal=palet(oda,5,false);ciz();onerGuncelle()};ov.querySelector('.aurr-yeni').onclick=()=>{bos.style.display='flex';oda=null;ciz()};boy.oninput=ciz;
  sw.onclick=e=>{const b=e.target.closest('button');if(!b)return;secili=+b.dataset.i;sw.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));ciz()};
