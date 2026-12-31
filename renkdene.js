@@ -14,7 +14,7 @@ const magaza=()=>{for(const i of document.images){const m=(i.currentSrc||i.src||
 const imgUrl=(id,w)=>{const s=magaza();return s?'https://cdn.myikas.com/images/'+s+'/'+id+'/'+(w||1080)+'/image.webp':null};
 function urunBul(){let d=null;try{d=JSON.parse(document.getElementById('__NEXT_DATA__').textContent)}catch(_){}
  if(!d)return null;let best=null;const gez=(o,n)=>{if(!o||typeof o!=='object'||n>12)return;
-  if(Array.isArray(o.variants)&&o.variants.length&&o.variants.some(v=>v&&Array.isArray(v.images))){if(!best||o.variants.length>best.variants.length)best=o}
+  if(Array.isArray(o.variants)&&o.variants.length&&o.variants.some(v=>v&&Array.isArray(v.images))){const bu=o.metaData&&o.metaData.slug===slug();if(bu&&!(best&&best.__bu))best=Object.assign(o,{__bu:1});else if(!best||(!best.__bu&&o.variants.length>best.variants.length))best=o}
   for(const k in o)gez(o[k],n+1)};gez(d,0);return best}
 function renkler(){const p=urunBul();const out=[];
  if(p){const deger={};const tipler=p.productVariantTypes||p.variantTypes||[];
