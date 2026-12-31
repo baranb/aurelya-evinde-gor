@@ -30,6 +30,7 @@ function renkler(){const p=urunBul();const out=[];
   if(ana)out.push({ad:(document.querySelector('h1')||{}).innerText||'',img:ana,alt:tek.filter(s=>s!==ana).slice(0,3)})}
  return out}
 
+function urunOlcu(){const t=(document.body.innerText||'').replace(/\u00a0/g,' ');const m=t.match(/(\d{2,3}(?:[.,]\d)?)\s*[×xX]\s*(\d{2,3}(?:[.,]\d)?)\s*[×xX]\s*(\d{2,3}(?:[.,]\d)?)\s*cm/);if(!m)return null;const n=m.slice(1,4).map(v=>parseFloat(v.replace(',','.')));return{x:n[0],z:n[1],y:n[2],metin:m[0]}}
 // ---------- görüntü işleri ----------
 const yukle=src=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=src});
 // beyaz/açık fonu köşelerden taşma doldurmayla şeffaf yap
@@ -82,8 +83,9 @@ const css=`.aurr-btn{width:100%;margin-top:10px;padding:14px 16px;border:1px das
 .aurr-bos label{background:#1d1b18;color:#fff;border-radius:999px;padding:14px 22px;font-weight:600;cursor:pointer}
 .aurr-duv{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.aurr-duv button{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cfc8bc;cursor:pointer}
 .aurr-bos p{margin:0;font-size:13px;color:#77716a;max-width:420px}
-.aurr-ara{display:flex;align-items:center;gap:10px;padding:8px 16px;font-size:12px;color:#77716a}.aurr-ara input[type=range]{flex:1}
+.aurr-ara{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 16px;font-size:12px;color:#77716a}.aurr-ara input[type=range]{flex:1}
 .aurr-ara button{border:1px solid #cfc8bc;background:#fff;border-radius:999px;padding:6px 10px;font:500 12px inherit;cursor:pointer}
+.aurr-olcbar{display:none;margin:0 16px 6px;padding:10px 12px;border-radius:10px;background:#c79a4b;color:#1d1b18;font-size:13px;line-height:1.35;align-items:center;gap:8px;flex-wrap:wrap}.aurr-olcbar input{width:70px;padding:6px;border:1px solid #1d1b18;border-radius:6px;font:inherit}.aurr-olcbar button{border:0;border-radius:999px;padding:7px 12px;background:#1d1b18;color:#fff;font:600 12px inherit;cursor:pointer}
 .aurr-oner{margin:0 16px 6px;padding:10px 12px;border-radius:10px;background:#1d1b18;color:#fff;font-size:13px;line-height:1.35;display:none}
 .aurr-sw{display:flex;gap:10px;overflow-x:auto;padding:6px 16px 14px}
 .aurr-sw button{flex:0 0 auto;width:92px;border:2px solid transparent;background:#fff;border-radius:12px;padding:6px;cursor:pointer;font:500 11px/1.25 inherit;color:#1d1b18;text-align:center}
@@ -104,36 +106,42 @@ function ac(){const R=renkler();if(!R.length)return;
  const ov=document.createElement('div');ov.className='aurr-ov';
  ov.innerHTML='<div class="aurr-box"><button class="aurr-x" aria-label="Kapat">×</button><div class="aurr-hd"><b>Odanda renk dene</b><span>Fotoğrafını yükle, ürünü yerine sürükle, renkleri dene.</span></div>'+
  '<div class="aurr-sah"><canvas></canvas><div class="aurr-bos"><label>📷 Odanın fotoğrafını yükle<input type="file" accept="image/*" hidden></label><p>🔒 Güvenliğin için: fotoğrafın sitemize yüklenmez, saklanmaz ve kimseyle paylaşılmaz. Yalnızca sana fikir vermesi için kendi cihazında işlenir; pencereyi kapatınca silinir (KVKK).</p><p style="margin-top:6px;color:#1d1b18;font-weight:600">Fotoğraf çekmek istemiyor musun? Duvar rengini seç:</p><div class="aurr-duv">'+DUVAR.map((d,i)=>'<button type="button" data-d="'+i+'" title="'+d[0]+'" style="background:'+d[1]+'"></button>').join('')+'</div></div></div>'+
- '<div class="aurr-ara"><span>Boyut</span><input type="range" min="10" max="160" value="30"><button type="button" class="aurr-yeni">Baştan başla</button></div>'+
- '<div class="aurr-oner"></div><div class="aurr-sw"></div><div class="aurr-alt"><button type="button" class="aurr-kay">Görseli kaydet</button><button type="button" class="aurr-sec">Bu rengi seç</button></div></div>';
+ '<div class="aurr-ara"><span>Boyut</span><input type="range" min="10" max="160" value="30"><button type="button" class="aurr-ayna" title="Ürünün açısını fotoğrafa uydur">⇋ Aynala</button><button type="button" class="aurr-olc">📏 Gerçek boyut</button><button type="button" class="aurr-yeni">Baştan başla</button></div>'+
+ '<div class="aurr-olcbar"></div><div class="aurr-oner"></div><div class="aurr-sw"></div><div class="aurr-alt"><button type="button" class="aurr-kay">Görseli kaydet</button><button type="button" class="aurr-sec">Bu rengi seç</button></div></div>';
  document.body.appendChild(ov);document.documentElement.style.overflow='hidden';
  const kapat=()=>{ov.remove();document.documentElement.style.overflow=''};ov.querySelector('.aurr-x').onclick=kapat;ov.onclick=e=>{if(e.target===ov)kapat()};
  const sah=ov.querySelector('.aurr-sah'),cv=sah.querySelector('canvas'),cx=cv.getContext('2d'),bos=sah.querySelector('.aurr-bos'),inp=bos.querySelector('input');
  const boy=ov.querySelector('input[type=range]'),sw=ov.querySelector('.aurr-sw'),onerK=ov.querySelector('.aurr-oner');
- let oda=null,secili=0,urun=[],poz={x:.5,y:.72},odaPal=[];
+ let oda=null,secili=0,urun=[],poz={x:.5,y:.72},odaPal=[],ayna=false,olcek=null,olcMod=0,olcP=[];
+ const OLC=urunOlcu();const olcBar=ov.querySelector('.aurr-olcbar');
  sw.innerHTML=R.map((r,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i===0)+'"><img alt="" src="'+(r.img||'').replace('/1080/','/360/')+'">'+(r.ad||'Renk '+(i+1))+'</button>').join('');
  // ürün görsellerini hazırla
  R.forEach((r,i)=>{urun[i]=null;yukle(r.img).then(im=>{const f=fonSil(im);urun[i]=f;const pp=palet(f.c,3,f.seffaf);r.rgb=hexRgb(r.kod)||(pp.find(q=>{const h=hsl(q.rgb);return h[2]<.97})||pp[0]||{}).rgb;ciz();onerGuncelle()}).catch(()=>{})});
  const olc=()=>{const r=sah.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d};
  let alan=[0,0,0,0];
  function ciz(){olc();cx.clearRect(0,0,cv.width,cv.height);if(!oda)return;const s=Math.min(cv.width/oda.width,cv.height/oda.height),w=oda.width*s,h=oda.height*s,x0=(cv.width-w)/2,y0=(cv.height-h)/2;alan=[x0,y0,w,h];
-  cx.drawImage(oda,x0,y0,w,h);const u=urun[secili];if(!u)return;const k=u.kirp,uw=w*boy.value/100,uh=uw*k[3]/k[2],ux=x0+poz.x*w-uw/2,uy=y0+poz.y*h-uh;
+  cx.drawImage(oda,x0,y0,w,h);const u=urun[secili];if(!u)return;const k=u.kirp;let uh,uw;if(olcek&&OLC){uh=OLC.y*olcek*h*boy.value/100;uw=uh*k[2]/k[3]}else{uw=w*boy.value/100;uh=uw*k[3]/k[2]}const ux=x0+poz.x*w-uw/2,uy=y0+poz.y*h-uh;
   if(u.seffaf){cx.save();cx.globalAlpha=.28;cx.filter='blur('+Math.max(2,uw/40)+'px)';cx.fillStyle='#000';cx.beginPath();cx.ellipse(ux+uw/2,uy+uh-uh*.01,uw*.48,Math.max(3,uh*.035),0,0,Math.PI*2);cx.fill();cx.restore()}
-  cx.drawImage(u.c,k[0],k[1],k[2],k[3],ux,uy,uw,uh)}
+  if(ayna){cx.save();cx.translate(ux+uw/2,0);cx.scale(-1,1);cx.drawImage(u.c,k[0],k[1],k[2],k[3],-uw/2,uy,uw,uh);cx.restore()}else cx.drawImage(u.c,k[0],k[1],k[2],k[3],ux,uy,uw,uh);
+  if(olcMod){cx.fillStyle='#c79a4b';cx.strokeStyle='#c79a4b';cx.lineWidth=4;olcP.forEach(p=>{cx.beginPath();cx.arc(x0+p[0]*w,y0+p[1]*h,10,0,7);cx.fill()});if(olcP.length===2){cx.beginPath();cx.moveTo(x0+olcP[0][0]*w,y0+olcP[0][1]*h);cx.lineTo(x0+olcP[1][0]*w,y0+olcP[1][1]*h);cx.stroke()}}}
  function onerGuncelle(){if(!odaPal.length||R.some((r,i)=>urun[i]===undefined))return;const o=oner(odaPal,R);if(!o)return;onerK.style.display='block';onerK.textContent='✨ Renk önerimiz · '+o.metin;
   sw.querySelectorAll('button').forEach(b=>b.classList.toggle('aurr-onerilen',o.ids.includes(+b.dataset.i)))}
  const fotoAl=f=>{if(!f)return;const u=URL.createObjectURL(f);yukle(u).then(im=>{oda=im;bos.style.display='none';odaPal=palet(im,5,false);ciz();onerGuncelle()})};
- inp.onchange=()=>fotoAl(inp.files[0]);bos.querySelector('.aurr-duv').onclick=e=>{const b=e.target.closest('button');if(!b)return;oda=ornekOda(DUVAR[+b.dataset.d][1]);bos.style.display='none';odaPal=palet(oda,5,false);ciz();onerGuncelle()};ov.querySelector('.aurr-yeni').onclick=()=>{bos.style.display='flex';oda=null;ciz()};boy.oninput=ciz;
+ inp.onchange=()=>fotoAl(inp.files[0]);bos.querySelector('.aurr-duv').onclick=e=>{const b=e.target.closest('button');if(!b)return;oda=ornekOda(DUVAR[+b.dataset.d][1]);bos.style.display='none';odaPal=palet(oda,5,false);ciz();onerGuncelle()};ov.querySelector('.aurr-yeni').onclick=()=>{bos.style.display='flex';oda=null;olcek=null;olcMod=0;olcP=[];olcBar.style.display='none';boy.min=10;boy.max=160;boy.value=30;ciz()};boy.oninput=ciz;
  sw.onclick=e=>{const b=e.target.closest('button');if(!b)return;secili=+b.dataset.i;sw.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));ciz()};
  // sürükleme ve iki parmakla büyütme
  const pt=new Map();let bas=null;
- cv.addEventListener('pointerdown',e=>{if(!oda)return;cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);bas={poz:{...poz},boy:+boy.value,pts:new Map(pt)}});
+ cv.addEventListener('pointerdown',e=>{if(!oda)return;if(olcMod===1){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;const p=[((e.clientX-r.left)*d-alan[0])/alan[2],((e.clientY-r.top)*d-alan[1])/alan[3]];olcP.push(p);if(olcP.length===2){olcMod=2;olcSor()}ciz();return}if(olcMod===2)return;cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);bas={poz:{...poz},boy:+boy.value,pts:new Map(pt)}});
  cv.addEventListener('pointermove',e=>{if(!pt.has(e.pointerId)||!bas)return;pt.set(e.pointerId,[e.clientX,e.clientY]);const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
   if(pt.size===1){const s=[...bas.pts.values()][0],c=[...pt.values()][0];poz.x=Math.min(1,Math.max(0,bas.poz.x+(c[0]-s[0])*d/alan[2]));poz.y=Math.min(1.2,Math.max(.05,bas.poz.y+(c[1]-s[1])*d/alan[3]))}
   else if(pt.size===2&&bas.pts.size===2){const a=[...bas.pts.values()],b=[...pt.values()];const d0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),d1=Math.hypot(b[0][0]-b[1][0],b[0][1]-b[1][1]);if(d0>10)boy.value=Math.min(160,Math.max(10,bas.boy*d1/d0))}
   ciz()});
  const birak=e=>{pt.delete(e.pointerId);bas=pt.size?{poz:{...poz},boy:+boy.value,pts:new Map(pt)}:null};cv.addEventListener('pointerup',birak);cv.addEventListener('pointercancel',birak);
  window.addEventListener('resize',ciz);
+ ov.querySelector('.aurr-ayna').onclick=()=>{ayna=!ayna;ciz()};
+ const olcSor=()=>{olcBar.style.display='flex';olcBar.innerHTML='İşaretlediğin şey kaç cm? <input type="number" inputmode="decimal" value="200"> <button type="button">Tamam</button> <span style="font-size:12px">(standart kapı ≈ 200 cm)</span>';const inp2=olcBar.querySelector('input');inp2.focus();inp2.select();
+  olcBar.querySelector('button').onclick=()=>{const cm=parseFloat(String(inp2.value).replace(',','.'));if(!(cm>0))return;const dx=(olcP[1][0]-olcP[0][0])*alan[2],dy=(olcP[1][1]-olcP[0][1])*alan[3];olcek=Math.hypot(dx,dy)/alan[3]/cm;boy.value=100;boy.min=60;boy.max=140;olcMod=0;olcP=[];olcBar.innerHTML='✓ Ürün gerçek ölçüsünde gösteriliyor ('+OLC.metin+'). Gerekirse kaydırıcıyla ince ayar yap.';ciz()}};
+ ov.querySelector('.aurr-olc').onclick=()=>{if(!oda)return;if(!OLC){olcBar.style.display='flex';olcBar.textContent='Bu ürünün ölçüsünü sayfada bulamadık.';return}olcMod=1;olcP=[];olcBar.style.display='flex';olcBar.textContent='Fotoğrafta boyunu bildiğin bir şeyin (ör. kapı, ayna) önce üst ucuna, sonra alt ucuna dokun. Ürünü koyacağın yere yakın bir şey seçersen sonuç daha doğru olur.';ciz()};
  ov.querySelector('.aurr-kay').onclick=()=>{if(!oda)return inp.click();try{const a=document.createElement('a');a.download='aurelya-odanda.png';a.href=cv.toDataURL('image/png');a.click()}catch(_){}};
  ov.querySelector('.aurr-sec').onclick=()=>{const ad=(R[secili].ad||'').split(' / ');kapat();
   // sayfadaki varyant seçicide aynı adlı seçeneğe bas
