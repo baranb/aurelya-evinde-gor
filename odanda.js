@@ -414,5 +414,6 @@ function ktTak(){const k=slug();if(document.querySelector('.kt-btn'))return;cons
 
 const st=document.createElement('style');st.textContent=css+ktCss;document.head.appendChild(st);
 const herIki=()=>{tak();ktTak()};herIki();new MutationObserver(()=>{clearTimeout(window.__aur3dT);window.__aur3dT=setTimeout(herIki,250)}).observe(document.body,{childList:true,subtree:true});
+{const r=document.createElement('script');r.src=KOK+'renkdene.js?v=1';document.head.appendChild(r)}
 const ktHash=()=>{if(location.hash==='#kendin-tasarla')ktAc()};ktHash();window.addEventListener('hashchange',ktHash);
 })();
