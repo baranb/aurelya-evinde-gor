@@ -265,8 +265,13 @@ ekle('siena','Siena Cam Tu\u011fla ve Ah\u015fap Yan Sehpa','62 \u00d7 36 \u00d7
 
 // Yeni setler (27 Ara 2026)
 const renkli=(k,g,d,y,x,r)=>[[x,0,0,g,y,d,'m:'+r]];
-ekle('tessa-uclu-set','Tessa \u00dc\u00e7l\u00fc Set','31,5 \u00d7 31,5 cm \u00b7 45 / 39 / 31,5 cm',[...renkli(0,31.5,31.5,45,-36.5,'mint'),...renkli(0,31.5,31.5,39,0,'kum'),...renkli(0,31.5,31.5,31.5,36.5,'beyaz')],'mint',{set:1});
-ekle('columa-uclu-set','Columa \u00dc\u00e7l\u00fc Set','26 \u00d7 26 cm \u00b7 45 / 60 / 80 cm',[...kolon(26,26,45,-33),...kolon(26,26,60,0),...kolon(26,26,80,33)],'beyaz',{set:1});
+{const vr=()=>{const e=document.querySelector('.variant-types.selected-circle');return /bordo/i.test(e?e.textContent:'')?'b':'m'};
+ const RK={m:['mint','kum','beyaz'],b:['bordo','pembe','kum']};
+ ekle('tessa-uclu-set','Tessa \u00dc\u00e7l\u00fc Set','31,5 \u00d7 31,5 cm \u00b7 45 / 39 / 31,5 cm',[],'mint',{set:1});
+ Object.defineProperty(P['tessa-uclu-set'],'parca',{get:()=>{const r=RK[vr()];return[...renkli(0,31.5,31.5,45,-36.5,r[0]),...renkli(0,31.5,31.5,39,0,r[1]),...renkli(0,31.5,31.5,31.5,36.5,r[2])]},enumerable:true,configurable:true});
+ ekle('columa-uclu-set','Columa \u00dc\u00e7l\u00fc Set','26 \u00d7 26 cm \u00b7 80 / 60 / 45 cm',[],'mint',{set:1});
+ Object.defineProperty(P['columa-uclu-set'],'parca',{get:()=>{const r=RK[vr()];return[...renkli(0,26,26,80,-33,r[0]),...renkli(0,26,26,60,0,r[1]),...renkli(0,26,26,45,33,r[2])]},enumerable:true,configurable:true});
+ for(const k of['tessa-uclu-set','columa-uclu-set'])Object.defineProperty(P[k],'renk',{get:()=>RK[vr()][0],enumerable:true,configurable:true})}
 ekle('argenta-uclu-set','Argenta \u00dc\u00e7l\u00fc Set','30 \u00d7 30 cm \u00b7 31 / 39 / 45 cm',[[-35,0,0,30,31,30,'satin'],[0,0,0,30,39,30,'satin'],[35,0,0,30,45,30,'satin']],'beyaz',{set:1});
 // Set d\u00fczenleri: birle\u015fik (yan yana k\u00fcmelenmi\u015f), ayr\u0131k (aral\u0131kl\u0131) ya da tek par\u00e7a
 const duzen=(o,m)=>{const P0=o.parca;if(m==='ayrik')return P0;
@@ -414,6 +419,6 @@ function ktTak(){const k=slug();if(document.querySelector('.kt-btn'))return;cons
 
 const st=document.createElement('style');st.textContent=css+ktCss;document.head.appendChild(st);
 const herIki=()=>{tak();ktTak()};herIki();new MutationObserver(()=>{clearTimeout(window.__aur3dT);window.__aur3dT=setTimeout(herIki,250)}).observe(document.body,{childList:true,subtree:true});
-window.__aurP=P;{const r=document.createElement('script');r.src=KOK+'renkdene.js?v=9';document.head.appendChild(r)}
+window.__aurP=P;{const r=document.createElement('script');r.src=KOK+'renkdene.js?v=10';document.head.appendChild(r)}
 const ktHash=()=>{if(location.hash==='#kendin-tasarla')ktAc()};ktHash();window.addEventListener('hashchange',ktHash);
 })();

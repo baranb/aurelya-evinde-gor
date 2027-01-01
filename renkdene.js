@@ -85,8 +85,14 @@ function sirala(oda,ops){const ana=hsl(oda[0].rgb);const out=[];
 
 // ---------- seçenekler: bu ürünün renkleri + aynı ölçüdeki kardeş ürünler ----------
 const ogGorsel=async k=>{try{const h=await (await fetch('/'+k)).text();const m=h.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/)||h.match(/content="([^"]+)"[^>]+property="og:image"/);return m?m[1].replace(/&amp;/g,'&'):null}catch(_){return null}};
-function kardesler(){const P=window.__aurP;const k=slug();if(!P||!P[k])return[];const imza=o=>o.olcu+'|'+JSON.stringify(o.parca);const ben=imza(P[k]);
- return Object.keys(P).filter(x=>x!==k&&imza(P[x])===ben).map(x=>({k:x,ad:P[x].ad}))}
+function kardesler(){const P=window.__aurP;const k=slug();if(!P||!P[k])return[];const imza=o=>o.olcu+'|'+JSON.stringify(o.parca).replace(/minderb/g,'minder');const ben=imza(P[k]);
+ const tam=Object.keys(P).filter(x=>x!==k&&imza(P[x])===ben).map(x=>({k:x,ad:P[x].ad}));if(tam.length>=2)return tam;
+ const moz=o=>!o.dosya&&o.parca.some(p=>p[6]==='m'||String(p[6]).startsWith('m:'));if(!moz(P[k]))return tam;
+ const tip=o=>{const a=o.ad.toLocaleLowerCase('tr');return /dresuar|konsol/.test(a)?'d':/masa/.test(a)&&!/sehpa/.test(a)?'ma':/orta sehpa|trio|duo/.test(a)?'o':'y'};
+ const kutuO=o=>{let g=0,y=0,d=0;for(const p of o.parca){g=Math.max(g,Math.abs(p[0])*2+p[3]);y=Math.max(y,p[1]+p[4]);d=Math.max(d,Math.abs(p[2])*2+p[5])}return[g,y,d]};
+ const b=kutuO(P[k]),t=tip(P[k]),fark=o=>{const c=kutuO(o);return c.reduce((s,v,i)=>s+Math.abs(Math.log((v+1)/(b[i]+1))),0)};
+ const benz=Object.keys(P).filter(x=>x!==k&&!tam.some(q=>q.k===x)&&moz(P[x])&&!P[x].set&&tip(P[x])===t&&!/lapidara-(kare-)?masa/.test(x)).sort((a,c)=>fark(P[a])-fark(P[c])).slice(0,6-tam.length).map(x=>({k:x,ad:P[x].ad}));
+ return tam.concat(benz)}
 async function secenekler(){const ad=((document.querySelector('h1')||{}).innerText||'').trim();const ops=[];
  for(const r of renkler()){const img=(r.id&&KESIK.has(r.id))?KOK+'kesik/'+r.id+'.webp':r.img;ops.push({ad:r.ad?ad+' · '+r.ad:ad,renkAd:r.ad,img,kod:r.kod,tur:'varyant'})}
  if(ops.length===1&&ops[0].renkAd==='')ops[0].tur='bu';
