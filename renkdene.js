@@ -79,7 +79,7 @@ function oner(oda,urunler){if(!oda.length)return null;const ana=hsl(oda[0].rgb);
  return{ids:s.map(x=>x.i),metin}}
 
 // ---------- puanlama: odaya göre tüm seçenekleri sırala ----------
-function sirala(oda,ops){const ana=hsl(oda[0].rgb);const out=[];
+function sirala(oda,ops){const ana=hsl(oda[0].rgb);const out=[];const uz=(p,q)=>Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])+Math.abs(p[2]-q[2]);oda=[oda[0]].concat(oda.slice(1).filter(r=>uz(r.rgb,oda[0].rgb)>45));
  ops.forEach((u,i)=>{if(!u.rgb)return;const h=hsl(u.rgb);let p=0,uyum=false;
   const fark=Math.min(Math.abs(h[0]-ana[0]),360-Math.abs(h[0]-ana[0]));p+=Math.abs(h[2]-ana[2])*2.2;if(h[1]<.15&&ana[1]<.15)p-=.3;
   for(const r of oda.slice(1,5)){const q=hsl(r.rgb);if(q[1]<.12)continue;const f=Math.min(Math.abs(h[0]-q[0]),360-Math.abs(h[0]-q[0]));if(f<30&&h[1]>.12){p+=.8*Math.min(1,r.pay*4);uyum=true}}
