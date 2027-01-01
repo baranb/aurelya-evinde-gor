@@ -91,10 +91,11 @@ function sirala(oda,ops){const ana=hsl(oda[0].rgb);const out=[];
  out.sort((a,b)=>b.p-a.p);if(out[1]&&out[1].neden===out[0].neden)out[1].neden='Farklı ama yine uyumlu bir alternatif.';return out}
 
 // ---------- seçenekler: bu ürünün renkleri + aynı ölçüdeki kardeş ürünler ----------
-const ogGorsel=async k=>{try{const h=await (await fetch('/'+k)).text();
- // önce bu ürünün fonu temizlenmiş (kesik) görseli, yoksa paylaşım görseli
- const ids=[...new Set((h.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g)||[]))];const kk=ids.find(x=>KESIK.has(x));if(kk)return KOK+'kesik/'+kk+'.webp';
- const m=h.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/)||h.match(/content="([^"]+)"[^>]+property="og:image"/);return m?m[1].replace(/&amp;/g,'&'):null}catch(_){return null}};
+const ogGorsel=async k=>{try{const h=await (await fetch('/'+k)).text();const baslik=((h.match(/<title>([^<]*)<\/title>/)||[])[1]||'');
+ // önce BU ürünün kendi görsellerinden fonu temizlenmiş (kesik) olanı, yoksa paylaşım görseli
+ let ids=[];try{const d=JSON.parse((h.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)||[])[1]);const gez=(o,n)=>{if(!o||typeof o!=='object'||n>12||ids.length)return;if(o.metaData&&o.metaData.slug===k&&Array.isArray(o.variants)){o.variants.forEach(v=>(v.images||[]).forEach(im=>ids.push(im.imageId||im.id)));return}for(const x in o)gez(o[x],n+1)};gez(d,0)}catch(_){}
+ const kk=ids.find(x=>KESIK.has(x));const m=h.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/)||h.match(/content="([^"]+)"[^>]+property="og:image"/);
+ return{img:kk?KOK+'kesik/'+kk+'.webp':(m?m[1].replace(/&amp;/g,'&'):null),baslik}}catch(_){return{img:null,baslik:''}}};
 function kardesler(){const P=window.__aurP;const k=slug();if(!P||!P[k])return[];const imza=o=>o.olcu+'|'+JSON.stringify(o.parca).replace(/minderb/g,'minder');const ben=imza(P[k]);
  const tam=Object.keys(P).filter(x=>x!==k&&imza(P[x])===ben).map(x=>({k:x,ad:P[x].ad}));if(tam.length>=2)return tam;
  const moz=o=>!o.dosya&&o.parca.some(p=>p[6]==='m'||String(p[6]).startsWith('m:'));if(!moz(P[k]))return tam;
@@ -104,12 +105,12 @@ function kardesler(){const P=window.__aurP;const k=slug();if(!P||!P[k])return[];
  const benz=Object.keys(P).filter(x=>x!==k&&!tam.some(q=>q.k===x)&&moz(P[x])&&!P[x].set&&tip(P[x])===t&&!/lapidara-(kare-)?masa/.test(x)).sort((a,c)=>fark(P[a])-fark(P[c])).slice(0,6-tam.length).map(x=>({k:x,ad:P[x].ad}));
  return tam.concat(benz)}
 async function secenekler(){const ad=((document.querySelector('h1')||{}).innerText||'').trim();const ops=[];
- for(const r of renkler()){const img=(r.id&&KESIK.has(r.id))?KOK+'kesik/'+r.id+'.webp':r.img;ops.push({ad:r.ad?ad+' · '+r.ad:ad,renkAd:r.ad,img,kod:r.kod,tur:'varyant'})}
+ for(const r of renkler()){const img=(r.id&&KESIK.has(r.id))?KOK+'kesik/'+r.id+'.webp':r.img;ops.push({ad:r.ad?ad+' · '+r.ad:ad,renkAd:r.ad,img,kod:r.kod,tur:'varyant',baslik:r.ad?'':document.title})}
  if(ops.length===1&&ops[0].renkAd==='')ops[0].tur='bu';
- for(const kd of kardesler()){const img=await ogGorsel(kd.k);if(img)ops.push({ad:kd.ad,img,tur:'kardes',k:kd.k})}
+ for(const kd of kardesler()){const g=await ogGorsel(kd.k);if(g.img)ops.push({ad:kd.ad,img:g.img,tur:'kardes',k:kd.k,baslik:g.baslik})}
  if(ops.length&&!ops.some(o=>o.tur==='bu')&&!renkler().some(r=>r.ad))ops[0].tur='bu';
  return ops}
-async function renkOlc(o){const n=hexRgb(o.kod)||adRenk(o.renkAd||o.ad);if(n){o.rgb=n;return}try{const im=await yukle(o.img);const f=fonSil(im);const c=document.createElement('canvas');const k=f.kirp;const W=Math.round(k[2]*.6),H=Math.round(k[3]*.6);c.width=Math.max(1,W);c.height=Math.max(1,H);c.getContext('2d').drawImage(f.c,k[0]+k[2]*.2,k[1]+k[3]*.2,W,H,0,0,W,H);
+async function renkOlc(o){const n=hexRgb(o.kod)||adRenk(o.renkAd)||adRenk(o.ad)||adRenk(o.baslik);if(n){o.rgb=n;return}try{const im=await yukle(o.img);const f=fonSil(im);const c=document.createElement('canvas');const k=f.kirp;const W=Math.round(k[2]*.6),H=Math.round(k[3]*.6);c.width=Math.max(1,W);c.height=Math.max(1,H);c.getContext('2d').drawImage(f.c,k[0]+k[2]*.2,k[1]+k[3]*.2,W,H,0,0,W,H);
  const pp=palet(c,3,f.seffaf);o.rgb=hexRgb(o.kod)||adRenk(o.renkAd||o.ad)||(pp.find(q=>{const h=hsl(q.rgb);return h[2]<.95&&h[2]>.05})||pp[0]||{}).rgb}catch(_){}}
 
 // ---------- arayüz ----------
@@ -150,7 +151,7 @@ function ac(){const ov=document.createElement('div');ov.className='aurr-ov';
  const yukK=ov.querySelector('.aurr-yuk'),son=ov.querySelector('.aurr-sonuc'),inp=yukK.querySelector('input');
  const opsP=secenekler().then(async ops=>{await Promise.all(ops.map(renkOlc));return ops});
  async function analiz(kaynak,onizle){yukK.style.display='none';son.innerHTML='<div class="aurr-bekle">Odanın renklerine bakılıyor…</div>';
-  const oda=palet(kaynak,5,false);const ops=await opsP;const sr=sirala(oda,ops);const sirali=sr.map(x=>Object.assign({},ops[x.i],{neden:x.neden}));ops.forEach(o=>{if(!o.rgb)sirali.push(Object.assign({},o,{neden:''}))});
+  const oda=palet(kaynak,5,false);const bolge=(y0,y1)=>{const c=document.createElement('canvas');c.width=48;c.height=48;const x=c.getContext('2d');const H=kaynak.height||kaynak.naturalHeight,W=kaynak.width||kaynak.naturalWidth;x.drawImage(kaynak,0,H*y0,W,H*(y1-y0),0,0,48,48);try{const a=x.getImageData(0,0,48,48).data;let r=0,g=0,b=0,n=0;for(let i=0;i<a.length;i+=4){r+=a[i];g+=a[i+1];b+=a[i+2];n++}return[r/n,g/n,b/n]}catch(_){return null}};const duvar=bolge(.05,.5);if(duvar)oda.unshift({rgb:duvar,pay:.5});const ops=await opsP;const sr=sirala(oda,ops);const sirali=sr.map(x=>Object.assign({},ops[x.i],{neden:x.neden}));ops.forEach(o=>{if(!o.rgb)sirali.push(Object.assign({},o,{neden:''}))});
   const kart=(o,j)=>{const et=j===0?'En uyumlu':j===1?'Alternatif':'';let bt='';
    if(o.tur==='kardes')bt='<a class="ana" href="/'+o.k+'#odanda">📱 Odanda 3D dene</a><a href="/'+o.k+'">Ürüne git</a>';
    else if(o.tur==='varyant')bt='<button type="button" class="ana" data-3d="'+j+'">📱 Odanda 3D dene</button><button type="button" data-sec="'+j+'">Bu rengi seç</button>';
