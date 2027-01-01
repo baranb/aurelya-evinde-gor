@@ -240,7 +240,7 @@ ekle('gemina','Gemina Cam Tu\u011fla Kaide / Stand','57 \u00d7 38 \u00d7 82 cm',
 {const isikli=(G,H,D)=>[[0,H-2,0,G,2,D,'ahsap'],[0,0,0,G,2,D,'ahsap'],[-(G/2-1),2,0,2,H-4,D,'ahsap'],[G/2-1,2,0,2,H-4,D,'ahsap'],[0,2,0,G-4,H-4,8,'gb'],[0,4,-D/2+3,G-8,H-8,1,'isik']];
 ekle('nitena','Nitena Ayd\u0131nlatmal\u0131 Cam Tu\u011fla Yan Sehpa','40 \u00d7 15 \u00d7 40 cm',isikli(40,40,15),'beyaz')}
 ekle('celsia','Celsia Ayd\u0131nlatmal\u0131 Cam Tu\u011fla Sehpa','27 \u00d7 27 \u00d7 70 cm',[[0,0,0,27,8,27,'ahsap'],[0,66,0,27,4,27,'ahsap'],[-12.25,8,0,2.5,58,27,'ahsap'],[12.25,8,0,2.5,58,27,'ahsap'],[0,8,0,22,58,22,'gb',0,0,[1,2,1]],[0,14,0,8,46,8,'isik']],'beyaz');
-{const a=Math.atan2(13.5,37)*180/Math.PI,L=Math.hypot(13.5,37);ekle('wexa-black','Wexa Black Siyah Metal Yan Sehpa \u2013 W Form','54 \u00d7 40 \u00d7 37 cm',[-20.25,-6.75,6.75,20.25].map((x,i)=>[x,18.5-L/2,0,1,L,40,'sm',i%2?-a:a]),'siyah')}
+{const a=Math.atan2(13.5,37)*180/Math.PI,L=Math.hypot(13.5,37);ekle('wexa-black','Wexa Black Siyah Metal Yan Sehpa \u2013 W Form','54 \u00d7 40 \u00d7 37 cm',[-20.25,-6.75,6.75,20.25].map((x,i)=>[x,18.5-L/2,0,1,L,40,'sm',i%2?-a:a]),'siyah');P['wexa-black'].uret=(G,D,Y)=>{const a=Math.atan2(G/4,Y)*180/Math.PI,L=Math.hypot(G/4,Y);return[-3,-1,1,3].map((f,i)=>[f*G/8,Y/2-L/2,0,1,L,D,'sm',i%2?-a:a])}}
 ekle('litha','Litha Mermer ve Paslanmaz Yan Sehpa','30 \u00d7 30 \u00d7 60 cm',[[0,59.5,0,30,.5,30,'galv'],[14.75,0,0,.5,59.5,30,'galv'],[6.6,0,0,15.8,59.5,2.5,'mermer']],'beyaz');
 ekle('altiora','Altiora Cam \u00dcst Paslanmaz Dresuar','110 \u00d7 40 \u00d7 91 cm',[[0,90,0,110,.8,40,'c'],[-40,0,0,30,90,30,'ayna'],[40,0,0,30,90,30,'ayna']],'beyaz');
 ekle('pura-dresuar','Pura Beyaz Seramik Karo Dresuar','100 \u00d7 50 \u00d7 100 cm',[[0,92,0,100,8,50,'m'],[0,0,0,40,92,40,'m']],'beyaz',{tile:10});
@@ -337,7 +337,8 @@ const KT_SEKIL={
  tkolon:{ad:'Cam tu\u011fla yan sehpa',cam:1,g:2,d:2,y:2},
  tikili:{ad:'Cam tu\u011fla orta sehpa',cam:1,g:4,d:2,y:2},
  lucenta:{ad:'Lucenta \u00b7 cam tu\u011fla tablal\u0131 orta sehpa',cam:1,g:5,d:3,y:2,ustYok:1,tabla:8,f:(G,D,Y)=>[[0,Y,0,G,8,D,'gb'],[0,0,0,Math.max(19,G-38),Y,Math.max(19,D-19),'gb']]}};
-const KT={sekil:'kup',tile:2.5,renk:'beyaz',renk2:'siyah',desen:'duz',derz:'beyaz',G:40,D:40,Y:45,ust:'ceviz',isik:0,adim:0};
+const KT_MET={ayna:'Ayna paslanmaz',galv:'F\u0131r\u00e7alanm\u0131\u015f metal',sm:'Mat siyah metal',satin:'Satine paslanmaz'};const KT_METOK=['ayna','galv','sm','satin','c','mermer'];
+const KT={metal:0,sekil:'kup',tile:2.5,renk:'beyaz',renk2:'siyah',desen:'duz',derz:'beyaz',G:40,D:40,Y:45,ust:'ceviz',isik:0,adim:0};
 function ktParca(){const S=KT_SEKIL[KT.sekil];
  if(!S.cam)return S.f(KT.G,KT.D,KT.Y,5);
  const b=19,G=KT.G*b,D=KT.D*b,Y=KT.Y*b,ust=KT.ust==='yok'?[]:[[0,Y,0,G+4,3,D+4,KT.ust==='cam'?'c':'ceviz']];
@@ -353,12 +354,13 @@ function ktFiyat(){const S=KT_SEKIL[KT.sekil];
  return{fiyat:Math.max(6900,Math.round(c/.2233/100)*100),detay:A.toFixed(2).replace('.',',')+' m\u00b2 mozaik'}}
 const ktTL=n=>n.toLocaleString('tr-TR')+' \u20ba';
 function ktOzet(){const S=KT_SEKIL[KT.sekil];
+ if(KT.metal){const v=n=>String(n).replace('.',','),ms=[...new Set(ktParca().map(p=>p[6]).filter(m=>KT_MET[m]))].map(m=>KT_MET[m]);return S.ad+' \u00b7 '+v(KT.G)+' \u00d7 '+v(KT.D)+' \u00d7 '+v(KT.Y)+' cm'+(ms.length?' \u00b7 '+ms.join(' / '):'')}
  if(S.cam&&S.ustYok)return S.ad+' \u00b7 '+(KT.G*19)+' \u00d7 '+(KT.D*19)+' \u00d7 '+(KT.Y*19+S.tabla)+' cm'+(KT.isik?' \u00b7 \u0131\u015f\u0131kl\u0131':'');
  if(S.cam)return S.ad+' \u00b7 '+(KT.G*19)+' \u00d7 '+(KT.D*19)+' \u00d7 '+(KT.Y*19+(KT.ust==='yok'?0:3))+' cm \u00b7 \u00fcst: '+({ceviz:'ceviz',cam:'cam',yok:'yok'})[KT.ust]+(KT.isik?' \u00b7 \u0131\u015f\u0131kl\u0131':'');
  const v=n=>String(n).replace('.',',');return S.ad+' \u00b7 '+v(KT.G)+' \u00d7 '+v(KT.D)+' \u00d7 '+v(KT.Y)+' cm \u00b7 '+String(KT.tile).replace('.',',')+'\u00d7'+String(KT.tile).replace('.',',')+' cm mozaik \u00b7 '+KT_RENK[KT.renk]+(['dama','serit','karisik'].includes(KT.desen)?' + '+KT_RENK[KT.renk2]:'')+(KT.desen!=='duz'?' \u00b7 '+({duz:'d\u00fcz',dama:'damal\u0131',serit:'\u00e7izgili',karisik:'kar\u0131\u015f\u0131k',renkli:'renkli'})[KT.desen]:'')+' \u00b7 derz '+KT.derz}
 function ktUrun(o,k){let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const q of o.parca){const[x,y,z,g,h,d]=q;mn=[Math.min(mn[0],x-g/2),Math.min(mn[1],y),Math.min(mn[2],z-d/2)];mx=[Math.max(mx[0],x+g/2),Math.max(mx[1],y+h),Math.max(mx[2],z+d/2)]}
  const G0=mx[0]-mn[0],Y0=mx[1]-mn[1],D0=mx[2]-mn[2],r1=v=>Math.round(v*10)/10;
- KT_SEKIL.urun={tile0:o.tile||2.5,ad:'Bu \u00fcr\u00fcn: '+o.ad.replace(/^Aurelya /,''),g:r1(G0),d:r1(D0),y:r1(Y0),f:(G,D,Y)=>o.parca.map(q=>{const a=q.slice();a[0]=q[0]*G/G0;a[3]=q[3]*G/G0;a[1]=q[1]*Y/Y0;a[4]=q[4]*Y/Y0;a[2]=q[2]*D/D0;a[5]=q[5]*D/D0;return a})};
+ KT_SEKIL.urun={tile0:o.tile||2.5,ad:'Bu \u00fcr\u00fcn: '+o.ad.replace(/^Aurelya /,''),g:r1(G0),d:r1(D0),y:r1(Y0),f:o.uret||((G,D,Y)=>o.parca.map(q=>{const a=q.slice();a[0]=q[0]*G/G0;a[3]=q[3]*G/G0;a[1]=q[1]*Y/Y0;a[4]=q[4]*Y/Y0;a[2]=q[2]*D/D0;a[5]=q[5]*D/D0;return a}))};
  KT.sekil='urun';KT.G=r1(G0);KT.D=r1(D0);KT.Y=r1(Y0);KT.tile=o.tile||2.5;KT.tileH=o.tileH||0;KT.kumas=o.kumas;KT.renk=R[o.renk]?o.renk:'beyaz';
  if(o.desen==='satranc'){KT.desen='dama';KT.renk='beyaz';KT.renk2='siyah'}else KT.desen=o.desen==='renkli'?'renkli':'duz';
  if(!KT_RENK[KT.renk])KT_RENK[KT.renk]=LPAD[KT.renk]||KT.renk}
@@ -367,27 +369,27 @@ function ktCiz(ov){const mv=ov.querySelector('model-viewer'),S=KT_SEKIL[KT.sekil
  const f=ktFiyat();ov.querySelector('.kt-fiyat').textContent=KT_FIYAT?ktTL(f.fiyat):'';ov.querySelector('.kt-ozet').textContent=ktOzet();
  clearTimeout(ktT);ktT=setTimeout(()=>{mvYukle().then(()=>glb({ad:'Aurelya tasar\u0131m',parca:ktParca(),renk:KT.renk,renk2:KT.renk2,desen:KT.desen,derz:KT.derz,tile:KT.tile,tileH:KT.sekil==='urun'?KT.tileH||undefined:undefined,kumas:KT.kumas})).then(u=>{if(ktUrl)URL.revokeObjectURL(ktUrl);ktUrl=u;mv.src=u}).catch(()=>{})},180)}
 function ktPanel(ov){const S=KT_SEKIL[KT.sekil],el=ov.querySelector('.kt-panel'),cam=!!S.cam;
- ov.querySelectorAll('.kt-tab').forEach((b,i)=>{b.setAttribute('aria-pressed',i===KT.adim);b.style.display=(cam&&i===2)||(!cam&&i===3)||(S.ustYok&&i===3)?'none':'';b.textContent=[['1 \u015eekil','2 \u00d6l\u00e7\u00fc','3 Renk','','4 G\u00f6nder'],['1 \u015eekil','2 \u00d6l\u00e7\u00fc','','3 \u00dcst / \u0131\u015f\u0131k','4 G\u00f6nder']][cam?1:0][i]});
+ ov.querySelectorAll('.kt-tab').forEach((b,i)=>{b.setAttribute('aria-pressed',i===KT.adim);b.style.display=KT.metal?(i===1||i===4?'':'none'):(cam&&i===2)||(!cam&&i===3)||(S.ustYok&&i===3)?'none':'';b.textContent=KT.metal?(['','1 \u00d6l\u00e7\u00fc','','','2 G\u00f6nder'][i]):[['1 \u015eekil','2 \u00d6l\u00e7\u00fc','3 Renk','','4 G\u00f6nder'],['1 \u015eekil','2 \u00d6l\u00e7\u00fc','','3 \u00dcst / \u0131\u015f\u0131k','4 G\u00f6nder']][cam?1:0][i]});
  const cip=(ad,val,sec,lbl)=>'<button type="button" class="kt-cip" data-k="'+ad+'" data-v="'+val+'" aria-pressed="'+(sec)+'">'+lbl+'</button>';
  const say=(k,lbl,min,max,step,unit)=>'<div class="kt-say"><span>'+lbl+'</span><button type="button" data-s="'+k+'" data-d="-1">\u2212</button><b>'+String(KT[k]).replace('.',',')+unit+'</b><button type="button" data-s="'+k+'" data-d="1">+</button></div>';
  let h='';
  if(KT.adim===0)h='<div class="kt-grid">'+Object.entries(KT_SEKIL).sort((a,b)=>(b[0]==='urun')-(a[0]==='urun')).map(([k,v])=>cip('sekil',k,KT.sekil===k,v.ad)).join('')+'</div>';
  if(KT.adim===1)h=cam?say('G','En (tu\u011fla)',1,6,1,'')+say('D','Derinlik (tu\u011fla)',1,4,1,'')+say('Y','Y\u00fckseklik (tu\u011fla)',1,5,1,'')+'<p class="kt-not">1 tu\u011fla = 19 cm</p>'
-  :say('G','En',20,200,5,' cm')+say('D','Derinlik',20,100,5,' cm')+say('Y','Y\u00fckseklik',20,100,5,' cm')+'<div class="kt-grid">'+[...new Set([2.5,5].concat(KT_SEKIL.urun&&KT_SEKIL.urun.tile0?[KT_SEKIL.urun.tile0]:[]))].map(t=>cip('tile',String(t),KT.tile===t,String(t).replace('.',',')+' \u00d7 '+String(t).replace('.',',')+' cm mozaik')).join('')+'</div>';
+  :say('G','En',20,200,5,' cm')+say('D','Derinlik',20,100,5,' cm')+say('Y','Y\u00fckseklik',20,100,5,' cm')+(KT.metal?'<p class="kt-not">\u00d6l\u00e7\u00fcy\u00fc 5 cm ad\u0131mlarla de\u011fi\u015ftir. Malzeme ve y\u00fczey \u00fcr\u00fcndeki gibi kal\u0131r.</p>':'<div class="kt-grid">'+[...new Set([2.5,5].concat(KT_SEKIL.urun&&KT_SEKIL.urun.tile0?[KT_SEKIL.urun.tile0]:[]))].map(t=>cip('tile',String(t),KT.tile===t,String(t).replace('.',',')+' \u00d7 '+String(t).replace('.',',')+' cm mozaik')).join('')+'</div>');
  if(KT.adim===2){const sw=(k,a)=>Object.keys(KT_RENK).map(r=>'<button type="button" class="kt-sw" data-k="'+k+'" data-v="'+r+'" title="'+KT_RENK[r]+'" aria-pressed="'+(KT[k]===r)+'" style="background:rgb('+R[r][0].join(',')+')"></button>').join('');
   h='<b class="kt-alt">Ana renk: '+KT_RENK[KT.renk]+'</b><div class="kt-sws">'+sw('renk')+'</div>'+(['dama','serit','karisik'].includes(KT.desen)?'<b class="kt-alt">\u0130kinci renk: '+KT_RENK[KT.renk2]+'</b><div class="kt-sws">'+sw('renk2')+'</div>':'')+
    '<b class="kt-alt">Derz</b><div class="kt-grid">'+cip('derz','beyaz',KT.derz==='beyaz','Beyaz')+cip('derz','gri',KT.derz==='gri','Gri')+cip('derz','antrasit',KT.derz==='antrasit','Antrasit')+'</div>'}
  if(KT.adim===3){if(cam)h='<b class="kt-alt">\u00dcst tabla</b><div class="kt-grid">'+cip('ust','ceviz',KT.ust==='ceviz','Ceviz')+cip('ust','cam',KT.ust==='cam','Cam')+cip('ust','yok',KT.ust==='yok','Yok')+'</div><div class="kt-grid">'+cip('isik','1',KT.isik===1,'I\u015f\u0131kl\u0131 (LED)')+cip('isik','0',KT.isik===0,'I\u015f\u0131ks\u0131z')+'</div>';
   else h='<div class="kt-grid">'+cip('desen','duz',KT.desen==='duz','D\u00fcz')+cip('desen','dama',KT.desen==='dama','Damal\u0131')+cip('desen','serit',KT.desen==='serit','\u00c7izgili')+cip('desen','karisik',KT.desen==='karisik','Kar\u0131\u015f\u0131k')+cip('desen','renkli',KT.desen==='renkli','Renkli')+'<button type="button" class="kt-cip kt-sasirt">\u015ea\u015f\u0131rt beni</button></div><p class="kt-not">Damal\u0131, \u00e7izgili ve kar\u0131\u015f\u0131kta ikinci rengi "Renk" ad\u0131m\u0131ndan se\u00e7.</p>'}
- if(KT.adim===4){const f=ktFiyat();h='<p class="kt-not" style="margin-top:0">'+ktOzet()+'</p><p class="kt-not">'+(KT_FIYAT?'Tahmini fiyat: <b>'+ktTL(f.fiyat)+'</b> ('+f.detay+'). ':'')+'Fiyat ve teslim s\u00fcresini WhatsApp\'tan iletiriz. El yap\u0131m\u0131d\u0131r, \u0130stanbul i\u00e7i kendi ekibimizle teslim edilir.</p><button type="button" class="kt-gonder">WhatsApp\'tan g\u00f6nder</button>'}
+ if(KT.adim===4){const f=ktFiyat();h='<p class="kt-not" style="margin-top:0">'+ktOzet()+'</p><p class="kt-not">'+(KT_FIYAT?'Tahmini fiyat: <b>'+ktTL(f.fiyat)+'</b> ('+f.detay+'). ':'')+(KT.metal?'Fiyat ve teslim s\u00fcresini WhatsApp\'tan iletiriz. At\u00f6lyemizde sipari\u015fe \u00f6zel \u00fcretilir, \u0130stanbul i\u00e7i kendi ekibimizle teslim edilir.</p>':'Fiyat ve teslim s\u00fcresini WhatsApp\'tan iletiriz. El yap\u0131m\u0131d\u0131r, \u0130stanbul i\u00e7i kendi ekibimizle teslim edilir.</p>')+'<button type="button" class="kt-gonder">WhatsApp\'tan g\u00f6nder</button>'}
  el.innerHTML=h}
 function ktAc(){if(document.querySelector('.kt-ov'))return;const ov=document.createElement('div');ov.className='aur3d-ov kt-ov';
- ov.innerHTML='<div class="aur3d-box kt-box"><button class="aur3d-x" aria-label="Kapat">\u00d7</button><div class="aur3d-hd"><b>Kendin tasarla</b><span>\u015eeklini, \u00f6l\u00e7\u00fcn\u00fc ve rengini se\u00e7.</span></div>'+
+ ov.innerHTML='<div class="aur3d-box kt-box"><button class="aur3d-x" aria-label="Kapat">\u00d7</button><div class="aur3d-hd"><b>Kendin tasarla</b><span>'+(KT.metal?'\u00d6l\u00e7\u00fcn\u00fc se\u00e7, at\u00f6lyemizde sana \u00f6zel \u00fcretelim.':'\u015eeklini, \u00f6l\u00e7\u00fcn\u00fc ve rengini se\u00e7.')+'</span></div>'+
   '<model-viewer camera-controls touch-action="pan-y" shadow-intensity="1" shadow-softness=".8" exposure="1.05" environment-image="neutral" camera-orbit="35deg 70deg auto" '+(UYG?'':'ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" ')+'><button slot="ar-button" class="aur3d-ar">\ud83d\udcf1 Odanda g\u00f6r</button></model-viewer>'+
   '<div class="kt-alt-bar"><span class="kt-ozet"></span><b class="kt-fiyat"></b></div><div class="kt-tabs">'+['1 \u015eekil','2 \u00d6l\u00e7\u00fc','3 Renk','4 Desen','5 G\u00f6nder'].map((t,i)=>'<button type="button" class="kt-tab" data-a="'+i+'">'+t+'</button>').join('')+'</div><div class="kt-panel"></div></div>';
  const kapat=()=>{ov.remove();document.documentElement.style.overflow='';if(location.hash==='#kendin-tasarla')history.replaceState(null,'',location.pathname+location.search)};
  ov.querySelector('.aur3d-x').onclick=kapat;ov.onclick=e=>{if(e.target===ov)kapat()};
- ov.querySelector('.kt-tabs').onclick=e=>{const b=e.target.closest('.kt-tab');if(!b)return;KT.adim=+b.dataset.a;if(!KT_SEKIL[KT.sekil].cam&&KT.adim===3)KT.adim=2;ktPanel(ov)};
+ ov.querySelector('.kt-tabs').onclick=e=>{const b=e.target.closest('.kt-tab');if(!b)return;KT.adim=+b.dataset.a;if(KT.metal&&KT.adim!==4)KT.adim=1;else if(!KT_SEKIL[KT.sekil].cam&&KT.adim===3)KT.adim=2;ktPanel(ov)};
  ov.querySelector('.kt-panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('kt-gonder')){const f=ktFiyat();window.open('https://wa.me/'+KT_WA+'?text='+encodeURIComponent('Merhaba, Kendin tasarla ile bir \u00fcr\u00fcn tasarlad\u0131m:\n'+ktOzet()+(KT_FIYAT?'\nTahmini fiyat: '+ktTL(f.fiyat):'\nFiyat bilgisi alabilir miyim?')+'\nSayfa: '+location.origin+location.pathname),'_blank');return}
   if(b.classList.contains('kt-sasirt')){const ks=Object.keys(KT_RENK),r=()=>ks[Math.floor(Math.random()*ks.length)];KT.renk=r();do{KT.renk2=r()}while(KT.renk2===KT.renk);KT.desen=['dama','serit','karisik'][Math.floor(Math.random()*3)];KT.derz=['beyaz','gri','antrasit'][Math.floor(Math.random()*3)];ktPanel(ov);ktCiz(ov);return}
@@ -410,12 +412,14 @@ function ktTak(){const k=slug();if(document.querySelector('.kt-btn'))return;cons
  const baslik=((document.querySelector('h1')||{}).textContent||'')+' '+document.title;
  const camSayfa=/cam\s*tu[\u011fg]la|cam\s*blok/i.test(baslik);
  let kat='';if(o&&!o.dosya)kat=o.parca.some(p=>p[6]==='gb')?'cam':o.parca.some(p=>p[6]==='m'||String(p[6]).startsWith('m:'))?'moz':'';
+ if(!kat&&o&&!o.dosya&&o.parca.every(p=>KT_METOK.includes(p[6]))&&o.parca.some(p=>KT_MET[p[6]]))kat='metal';
  if(!kat&&(camSayfa||k==='siena'))kat='cam';if(!kat)return;
  const a=document.querySelector('.aur3d-btn')||document.querySelector('.product-detail-page-buy-box')||(document.querySelector('.add-to-cart')||{}).parentElement;if(!a)return;
  const b=document.createElement('button');b.type='button';b.className='kt-btn';b.textContent='\u270e KEND\u0130N TASARLA \u00b7 \u00d6L\u00c7\u00dc VE \u00dcST TABLAYI SE\u00c7';
+ if(kat==='metal')b.textContent='\u270e KEND\u0130N TASARLA \u00b7 \u00d6L\u00c7\u00dcN\u00dc SE\u00c7';
  if(kat==='moz')b.textContent='\u270e KEND\u0130N TASARLA \u00b7 \u00d6L\u00c7\u00dc VE RENG\u0130N\u0130 SE\u00c7';
  if(kat==='cam'&&/lucenta/i.test(k+' '+baslik))b.textContent='\u270e KEND\u0130N TASARLA \u00b7 \u00d6L\u00c7\u00dcN\u00dc SE\u00c7';
- b.onclick=()=>{if(kat==='cam'){delete KT_SEKIL.urun;const orta=/orta|bar|kahve/i.test(baslik);KT.sekil=/lucenta/i.test(k+' '+baslik)?'lucenta':orta?'tikili':'tkolon';const S=KT_SEKIL[KT.sekil];KT.G=S.g;KT.D=S.d;KT.Y=S.y;KT.isik=/ayd\u0131nlatma|\u0131\u015f\u0131kl\u0131|\u0131\u015f\u0131k/i.test(baslik)?1:0;KT.ust=/ah\u015fap|ceviz/i.test(baslik)?'ceviz':KT.ust}else ktUrun(o,k);KT.adim=1;ktAc()};a.insertAdjacentElement('afterend',b)}
+ b.onclick=()=>{KT.metal=kat==='metal'?1:0;if(kat==='cam'){delete KT_SEKIL.urun;const orta=/orta|bar|kahve/i.test(baslik);KT.sekil=/lucenta/i.test(k+' '+baslik)?'lucenta':orta?'tikili':'tkolon';const S=KT_SEKIL[KT.sekil];KT.G=S.g;KT.D=S.d;KT.Y=S.y;KT.isik=/ayd\u0131nlatma|\u0131\u015f\u0131kl\u0131|\u0131\u015f\u0131k/i.test(baslik)?1:0;KT.ust=/ah\u015fap|ceviz/i.test(baslik)?'ceviz':KT.ust}else ktUrun(o,k);KT.adim=1;ktAc()};a.insertAdjacentElement('afterend',b)}
 
 const st=document.createElement('style');st.textContent=css+ktCss;document.head.appendChild(st);
 const herIki=()=>{tak();ktTak()};herIki();new MutationObserver(()=>{clearTimeout(window.__aur3dT);window.__aur3dT=setTimeout(herIki,250)}).observe(document.body,{childList:true,subtree:true});
