@@ -419,6 +419,9 @@ function ktTak(){const k=slug();if(document.querySelector('.kt-btn'))return;cons
 
 const st=document.createElement('style');st.textContent=css+ktCss;document.head.appendChild(st);
 const herIki=()=>{tak();ktTak()};herIki();new MutationObserver(()=>{clearTimeout(window.__aur3dT);window.__aur3dT=setTimeout(herIki,250)}).observe(document.body,{childList:true,subtree:true});
+{const VR={'yeşil':'yesil','yesil':'yesil','kırmızı':'kirmizi','kirmizi':'kirmizi','turuncu':'turuncu','beyaz':'beyaz','siyah':'siyah','hardal':'hardal','mint':'mint','bordo':'bordo','pembe':'pembe','lila':'lila','sarı':'sari','sari':'sari','turkuaz':'turkuaz','petrol':'petrol','kahverengi':'kahve','kahve':'kahve','çikolata':'cikolata','tera':'tera','kum':'kum','bej':'kum','krem':'kum'};
+ for(const k in P){const o=P[k],d=Object.getOwnPropertyDescriptor(o,'renk');if(!d||d.get||o.set||o.dosya||!o.parca.some(q=>q[6]==='m'||q[6]==='minder'||q[6]==='minderb'))continue;const ilk=o.renk;
+  Object.defineProperty(o,'renk',{get:()=>{if(slug()!==k)return ilk;const e=document.querySelector('.variant-types.selected-circle');const n=e?e.textContent.trim().toLocaleLowerCase('tr'):'';let r=VR[n];if(!r)return ilk;if(r==='turuncu'&&ilk==='strata')r='strata';if(r==='beyaz'&&o.desen)return ilk;return r},enumerable:true,configurable:true})}}
 window.__aurP=P;{const r=document.createElement('script');r.src=KOK+'renkdene.js?v=10';document.head.appendChild(r)}
 const ktHash=()=>{if(location.hash==='#kendin-tasarla')ktAc()};ktHash();window.addEventListener('hashchange',ktHash);
 })();
