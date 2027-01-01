@@ -79,14 +79,14 @@ function oner(oda,urunler){if(!oda.length)return null;const ana=hsl(oda[0].rgb);
  return{ids:s.map(x=>x.i),metin}}
 
 // ---------- puanlama: odaya göre tüm seçenekleri sırala ----------
-function sirala(oda,ops){const ana=hsl(oda[0].rgb);const out=[];const uz=(p,q)=>Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])+Math.abs(p[2]-q[2]);oda=[oda[0]].concat(oda.slice(1).filter(r=>uz(r.rgb,oda[0].rgb)>45));
- ops.forEach((u,i)=>{if(!u.rgb)return;const h=hsl(u.rgb);let p=0,uyum=false;
-  const fark=Math.min(Math.abs(h[0]-ana[0]),360-Math.abs(h[0]-ana[0]));p+=Math.abs(h[2]-ana[2])*2.2;if(h[1]<.15&&ana[1]<.15)p-=.3;
-  for(const r of oda.slice(1,5)){const q=hsl(r.rgb);if(q[1]<.12)continue;const f=Math.min(Math.abs(h[0]-q[0]),360-Math.abs(h[0]-q[0]));if(f<30&&h[1]>.12){p+=.8*Math.min(1,r.pay*4);uyum=true}}
+function sirala(oda,ops){const ana=hsl(oda[0].rgb);const out=[];const cr=c=>(Math.max(...c)-Math.min(...c))/255;const uz=(p,q)=>Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])+Math.abs(p[2]-q[2]);oda=[oda[0]].concat(oda.slice(1).filter(r=>uz(r.rgb,oda[0].rgb)>45));
+ ops.forEach((u,i)=>{if(!u.rgb)return;const h=hsl(u.rgb);const uc=cr(u.rgb);let p=0,uyum=false;
+  const fark=Math.min(Math.abs(h[0]-ana[0]),360-Math.abs(h[0]-ana[0]));p+=Math.abs(h[2]-ana[2])*2.2;if(uc<.1&&cr(oda[0].rgb)<.1)p-=.3;
+  for(const r of oda.slice(1,5)){const q=hsl(r.rgb);if(cr(r.rgb)<.1)continue;const f=Math.min(Math.abs(h[0]-q[0]),360-Math.abs(h[0]-q[0]));if(f<30&&uc>.12){p+=.8*Math.min(1,r.pay*4);uyum=true}}
   if(fark>150&&h[1]>.2&&ana[1]>.12)p+=.35;
   const koyu=h[2]<ana[2];const duv=renkAdi(oda[0].rgb),bu=renkAdi(u.rgb);let es='';
-  if(uyum){for(const r of oda.slice(1,5)){const q=hsl(r.rgb);if(q[1]<.12)continue;const f=Math.min(Math.abs(h[0]-q[0]),360-Math.abs(h[0]-q[0]));if(f<30){es=renkAdi(r.rgb);break}}}
-  const neden=uyum?('Odandaki '+es+' tonlarıyla aynı aileden; '+duv+' duvarla bütünlüklü, sakin durur.'):h[1]<.15?(koyu?(duv[0].toLocaleUpperCase('tr')+duv.slice(1)+' duvarın önünde net bir kontrast yaratır; sade ama öne çıkar.'):('Koyu alanı ferahlatır; '+duv+' duvarla sade ve aydınlık durur.')):(koyu?('Bu '+bu+' ton '+duv+' duvarın önünde belirgin ve iddialı durur; odanın odak noktası olur.'):('Bu '+bu+' ton '+duv+' duvara canlı ama yumuşak bir vurgu katar.'));
+  if(uyum){for(const r of oda.slice(1,5)){const q=hsl(r.rgb);if(cr(r.rgb)<.1)continue;const f=Math.min(Math.abs(h[0]-q[0]),360-Math.abs(h[0]-q[0]));if(f<30){es=renkAdi(r.rgb);break}}}
+  const neden=uyum?('Odandaki '+es+' tonlarıyla aynı aileden; '+duv+' duvarla bütünlüklü, sakin durur.'):uc<.1?(koyu?(duv[0].toLocaleUpperCase('tr')+duv.slice(1)+' duvarın önünde net bir kontrast yaratır; sade ama öne çıkar.'):('Koyu alanı ferahlatır; '+duv+' duvarla sade ve aydınlık durur.')):(koyu?('Bu '+bu+' ton '+duv+' duvarın önünde belirgin ve iddialı durur; odanın odak noktası olur.'):('Bu '+bu+' ton '+duv+' duvara canlı ama yumuşak bir vurgu katar.'));
   out.push({i,p,neden})});
  out.sort((a,b)=>b.p-a.p);if(out[1]&&out[1].neden===out[0].neden)out[1].neden='Farklı ama yine uyumlu bir alternatif.';return out}
 
