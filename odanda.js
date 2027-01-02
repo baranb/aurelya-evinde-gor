@@ -261,7 +261,7 @@ ekle('aluna','Aluna Puf','38 \u00d7 38 \u00d7 45 cm',kemer(38,38,45),'beyaz',{ku
 ekle('svelta','Svelta Siyah Puf','38 \u00d7 38 \u00d7 45 cm',kemer(38,38,45),'beyaz',{kumas:[30,30,32]});
 ekle('aluna-portia','Aluna Portia Buklet ve Aynal\u0131 Uzun Puf','100 \u00d7 38 \u00d7 45 cm',kemer(100,38,45,'ayna'),'beyaz',{kumas:[234,230,220]});
 // Siena: ceviz \u00e7er\u00e7eve, \u00f6nde ve arkada 3 \u00d7 3 cam tu\u011fla, i\u00e7i amber \u0131\u015f\u0131kl\u0131: haz\u0131r model dosyas\u0131
-ekle('siena','Siena Cam Tu\u011fla ve Ah\u015fap Yan Sehpa','62 \u00d7 36 \u00d7 64 cm',[],'beyaz',{dosya:'siena.glb'});
+ekle('siena','Siena Cam Tu\u011fla ve Ah\u015fap Yan Sehpa','62 \u00d7 20 \u00d7 62 cm',[],'beyaz',{dosya:'siena.glb?v=2'});
 
 // Yeni setler (27 Ara 2026)
 const renkli=(k,g,d,y,x,r)=>[[x,0,0,g,y,d,'m:'+r]];
@@ -426,6 +426,6 @@ const herIki=()=>{tak();ktTak()};herIki();new MutationObserver(()=>{clearTimeout
 {const VR={'yeşil':'yesil','yesil':'yesil','kırmızı':'kirmizi','kirmizi':'kirmizi','turuncu':'turuncu','beyaz':'beyaz','siyah':'siyah','hardal':'hardal','mint':'mint','bordo':'bordo','pembe':'pembe','lila':'lila','sarı':'sari','sari':'sari','turkuaz':'turkuaz','petrol':'petrol','kahverengi':'kahve','kahve':'kahve','çikolata':'cikolata','tera':'tera','kum':'kum','bej':'kum','krem':'kum'};
  for(const k in P){const o=P[k],d=Object.getOwnPropertyDescriptor(o,'renk');if(!d||d.get||o.set||o.dosya||!o.parca.some(q=>q[6]==='m'||q[6]==='minder'||q[6]==='minderb'))continue;const ilk=o.renk;
   Object.defineProperty(o,'renk',{get:()=>{if(slug()!==k)return ilk;const e=document.querySelector('.variant-types.selected-circle');const n=e?e.textContent.trim().toLocaleLowerCase('tr'):'';let r=VR[n];if(!r)return ilk;if(r==='turuncu'&&ilk==='strata')r='strata';if(r==='beyaz'&&o.desen)return ilk;return r},enumerable:true,configurable:true})}}
-window.__aurP=P;{const r=document.createElement('script');r.src=KOK+'renkdene.js?v=12';document.head.appendChild(r)}{const r=document.createElement('script');r.src=KOK+'sayfa.js?v=2';document.head.appendChild(r)}
+window.__aurP=P;{const r=document.createElement('script');r.src=KOK+'renkdene.js?v=12';document.head.appendChild(r)}{const r=document.createElement('script');r.src=KOK+'sayfa.js?v=3';document.head.appendChild(r)}
 const ktHash=()=>{if(location.hash==='#kendin-tasarla')ktAc()};ktHash();window.addEventListener('hashchange',ktHash);
 })();

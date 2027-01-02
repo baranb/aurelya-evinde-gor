@@ -4,7 +4,7 @@ if(window.__aurSayfa)return;window.__aurSayfa=1;
 const KOK=(document.currentScript&&document.currentScript.src||'https://baranb.github.io/aurelya-evinde-gor/sayfa.js').replace(/sayfa\.js.*$/,'');
 const slug=()=>decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g,''));
 const TESLIM='7–10 iş günü';
-const OLCU={'umbra-trio':'cam 100 × 70 cm · ayaklar 26 × 26 × 45 cm','velora-trio':'cam 100 × 70 cm · ayaklar 26 × 26 × 45 cm','velora-duo':'cam 100 × 70 cm · ayaklar 26 × 26 × 45 cm','grana-kahve-bari':'95 × 57 × 83 cm','siena':''};
+const OLCU={'umbra-trio':'cam 100 × 70 cm · ayaklar 26 × 26 × 45 cm','velora-trio':'cam 100 × 70 cm · ayaklar 26 × 26 × 45 cm','velora-duo':'cam 100 × 70 cm · ayaklar 26 × 26 × 45 cm','grana-kahve-bari':'95 × 57 × 83 cm'};
 const sure=k=>/^grana/.test(k)?'25–30 iş günü':TESLIM; // sözleşmedeki süreler
 const css=`.aurs-bilgi{display:grid;gap:7px;margin:14px 0 0;padding:12px 14px;background:#f7f4ee;border-radius:8px;font-size:14px;line-height:1.35;color:#1d1b18}
 .aurs-bilgi div{display:flex;gap:9px;align-items:flex-start}.aurs-bilgi svg{flex:none;margin-top:1px}.aurs-bilgi b{font-weight:600}
