@@ -27,7 +27,7 @@ function duzen(){const kutu=document.querySelector('.product-detail-page-detail-
  if(!bil){const o=k in OLCU?OLCU[k]:(p&&p.olcu)||'',s=sure(k);{bil=document.createElement('div');bil.className='aurs-bilgi';bil.dataset.k=k;
   bil.innerHTML=(o?'<div>'+IK.cetvel+'<span><b>Ölçü:</b> '+o+'</span></div>':'')+'<div>'+IK.kamyon+'<span><b>Teslim:</b> '+s+' · İstanbul içi ücretsiz</span></div>';al.before(bil)}}
  // 2) araç düğmeleri: aynı düğmeler, tek sırada
- const d=[['.aur3d-btn','kup','Odanda gör'],['.kt-btn','kalem','Kendin tasarla'],['.aurr-btn','damla','Rengini bul']].map(([s,i,a])=>{const b=kutu.querySelector(s);yazi(b,i,a);return b}).filter(Boolean);
+ const d=[['.aur3d-btn','kup','3D odanda gör'],['.kt-btn','kalem','Kendin tasarla'],['.aurr-btn','damla','Rengini bul']].map(([s,i,a])=>{const b=kutu.querySelector(s);yazi(b,i,a);return b}).filter(Boolean);
  let ar=kutu.querySelector('.aurs-arac');
  if(d.length){if(!ar){ar=document.createElement('div');ar.className='aurs-arac';ar.innerHTML='<p>Almadan önce evinde dene</p><div class="aurs-sira"></div>'}
   const hemen=kutu.querySelector('.buy-now-button'),yer=hemen&&hemen.parentElement===kutu?hemen:al;if(ar.previousElementSibling!==yer)yer.after(ar);
