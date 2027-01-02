@@ -272,6 +272,18 @@ const renkli=(k,g,d,y,x,r)=>[[x,0,0,g,y,d,'m:'+r]];
  ekle('columa-uclu-set','Columa \u00dc\u00e7l\u00fc Set','26 \u00d7 26 cm \u00b7 80 / 60 / 45 cm',[],'mint',{set:1});
  Object.defineProperty(P['columa-uclu-set'],'parca',{get:()=>{const r=RK[vr()];return[...renkli(0,26,26,80,-33,r[0]),...renkli(0,26,26,60,0,r[1]),...renkli(0,26,26,45,33,r[2])]},enumerable:true,configurable:true});
  for(const k of['tessa-uclu-set','columa-uclu-set'])Object.defineProperty(P[k],'renk',{get:()=>RK[vr()][0],enumerable:true,configurable:true})}
+// Alcova mozaik komodin (2 Oca 2027): iki boy x 5 renk, on yuzde acik nis; nis ici beyaz (Kar Beyazi'nda mint)
+{const sec=()=>[...document.querySelectorAll('.variant-types.selected-circle')].map(e=>e.textContent.trim().toLocaleLowerCase('tr'));
+ const mini=()=>sec().some(t=>/mini/.test(t));
+ const renk=()=>{const t=sec().join(' ');return /bordo/.test(t)?'kremit':/pembe/.test(t)?'pembe':/kum/.test(t)?'kum':/beyaz/.test(t)?'beyaz':'mint'};
+ const alc=(W,D,H,fs,ft,bk,dis,ic)=>{const nw=W-2*fs,nh=H-2*ft,nd=D-bk,zc=bk/2,L=.3;
+  return[[0,0,0,W,ft,D,'m:'+dis],[0,H-ft,0,W,ft,D,'m:'+dis],[-(W-fs)/2,ft,0,fs,nh,D,'m:'+dis],[(W-fs)/2,ft,0,fs,nh,D,'m:'+dis],[0,ft,-(D-bk)/2,nw,nh,bk,'m:'+dis],
+   [0,ft,zc,nw,L,nd,'m:'+ic],[0,H-ft-L,zc,nw,L,nd,'m:'+ic],[-(nw-L)/2,ft+L,zc,L,nh-2*L,nd,'m:'+ic],[(nw-L)/2,ft+L,zc,L,nh-2*L,nd,'m:'+ic],[0,ft+L,-(D/2)+bk+L/2,nw-2*L,nh-2*L,L,'m:'+ic]]};
+ ekle('alcova','Alcova Mozaik Komodin','47,7 \u00d7 39,75 \u00d7 47,7 cm',[],'mint',{tile:2.65});
+ const o=P['alcova'];
+ Object.defineProperty(o,'parca',{get:()=>{const d=renk(),i=d==='beyaz'?'mint':'beyaz';return mini()?alc(37.1,29.15,37.1,5.3,7.95,3,d,i):alc(47.7,39.75,47.7,5.3,7.95,3,d,i)},enumerable:true,configurable:true});
+ Object.defineProperty(o,'olcu',{get:()=>mini()?'Alcova Mini \u00b7 37,1 \u00d7 29,15 \u00d7 37,1 cm':'Alcova \u00b7 47,7 \u00d7 39,75 \u00d7 47,7 cm',enumerable:true,configurable:true});
+ Object.defineProperty(o,'renk',{get:renk,enumerable:true,configurable:true})}
 ekle('argenta-uclu-set','Argenta \u00dc\u00e7l\u00fc Set','30 \u00d7 30 cm \u00b7 31 / 39 / 45 cm',[[-35,0,0,30,31,30,'satin'],[0,0,0,30,39,30,'satin'],[35,0,0,30,45,30,'satin']],'beyaz',{set:1});
 // Set d\u00fczenleri: birle\u015fik (yan yana k\u00fcmelenmi\u015f), ayr\u0131k (aral\u0131kl\u0131) ya da tek par\u00e7a
 const duzen=(o,m)=>{const P0=o.parca;if(m==='ayrik')return P0;
